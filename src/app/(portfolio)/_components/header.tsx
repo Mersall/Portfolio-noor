@@ -103,10 +103,13 @@ export function Header() {
                     <Logo />
                     <button onClick={toggleMenu} className="font-medium flex items-center gap-2">
                         Menu
-                        <span className={cn(
-                            "h-3 w-3 rounded-full transition-colors duration-300",
-                            scrolled ? "bg-foreground" : "bg-white"
-                        )}></span>
+                        <div className="relative h-3 w-3 rounded-full overflow-hidden bg-white">
+                             <motion.div 
+                                className="absolute inset-0 bg-foreground"
+                                animate={{ x: scrolled ? 0 : '-100%' }}
+                                transition={{ duration: 0.3, ease: 'easeInOut' }}
+                            />
+                        </div>
                     </button>
                 </div>
             </header>
