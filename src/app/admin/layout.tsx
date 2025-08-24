@@ -1,8 +1,13 @@
+
+'use client';
+
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarTrigger, SidebarInset, SidebarFooter } from "@/components/ui/sidebar";
-import { Home, Briefcase, Settings, MessageSquare } from "lucide-react";
+import { Home, Briefcase, Settings, MessageSquare, LogOut } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const Logo = () => (
     <Link href="/" className="flex items-center gap-2">
@@ -16,6 +21,36 @@ const Logo = () => (
 )
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+    const router = useRouter();
+    const pathname = usePathname();
+    const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+
+    useEffect(() => {
+        // This is a client-side only check for the prototype.
+        const authStatus = localStorage.getItem('authenticated') === 'true';
+        setIsAuthenticated(authStatus);
+        if (!authStatus && pathname !== '/login') {
+            router.push('/login');
+        }
+    }, [pathname, router]);
+
+    const handleLogout = () => {
+        localStorage.removeItem('authenticated');
+        router.push('/login');
+    };
+
+    if (isAuthenticated === null) {
+        return (
+            <div className="flex items-center justify-center min-h-screen">
+                <p>Loading...</p>
+            </div>
+        );
+    }
+    
+    if (!isAuthenticated) {
+        return <>{children}</>
+    }
+
   return (
     <SidebarProvider>
         <Sidebar>
@@ -25,20 +60,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <SidebarContent>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild tooltip="Dashboard">
+                        <SidebarMenuButton asChild tooltip="Dashboard" isActive={pathname === '/admin'}>
                             <Link href="/admin"><Home /><span>Dashboard</span></Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild tooltip="Projects">
+                        <SidebarMenuButton asChild tooltip="Projects" isActive={pathname.startsWith('/admin/projects')}>
                             <Link href="/admin/projects"><Briefcase /><span>Projects</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                     <SidebarMenuItem>
+                        <SidebarMenuButton asChild tooltip="Settings" isActive={pathname === '/admin/settings'}>
+                            <Link href="/admin/settings"><Settings /><span>Settings</span></Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
                         <SidebarMenuButton tooltip="Messages" disabled><MessageSquare /><span>Messages</span></SidebarMenuButton>
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton tooltip="Settings" disabled><Settings /><span>Settings</span></SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarContent>
@@ -55,6 +92,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                           </Link>
                       </SidebarMenuButton>
                   </SidebarMenuItem>
+                   <SidebarMenuItem>
+                        <SidebarMenuButton onClick={handleLogout} tooltip="Logout">
+                           <LogOut /> <span>Logout</span>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
               </SidebarMenu>
             </SidebarFooter>
         </Sidebar>
@@ -64,7 +106,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <SidebarTrigger className="md:hidden" />
                   <h1 className="font-headline text-2xl font-bold hidden sm:block">Admin</h1>
                 </div>
-                <Button variant="outline">Logout</Button>
+                <Button variant="outline" onClick={handleLogout}>Logout</Button>
             </header>
             <main className="p-4 md:p-8">
                 {children}
