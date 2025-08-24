@@ -14,11 +14,7 @@ export function Footer() {
     return (
         <footer className="py-16">
             <div className="container mx-auto px-4 md:px-8">
-                <div className="flex flex-col md:flex-row justify-between items-center gap-8 border-t pt-8">
-                     <Link href="/contact" className="text-4xl md:text-5xl font-headline font-medium hover-underline-animation flex items-center gap-4 group">
-                        Get in touch
-                        <ArrowUpRight className="h-10 w-10 transform transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
-                    </Link>
+                <div className="flex flex-col md:flex-row justify-end items-center gap-8 border-t pt-8">
                     <div className="flex items-center gap-2">
                         <Button variant="ghost" size="icon" asChild>
                             <Link href="#"><Linkedin /></Link>
