@@ -1,9 +1,11 @@
 'use client';
 import { motion } from 'framer-motion';
 import { projects } from '@/lib/data';
-import { ProjectRow } from './_components/project-row';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import Image from 'next/image';
+import { Button } from '@/components/ui/button';
 
 const HeroBlob = dynamic(() => import('./_components/hero-blob').then(m => m.HeroBlob), {
     ssr: false,
@@ -12,7 +14,7 @@ const HeroBlob = dynamic(() => import('./_components/hero-blob').then(m => m.Her
 
 export default function Home() {
   return (
-    <div className="space-y-32 md:space-y-48 relative">
+    <div className="space-y-16 md:space-y-24 relative">
         <section className="relative flex flex-col justify-center items-center text-center min-h-[60vh] md:min-h-[70vh]">
             <HeroBlob />
             <div className='relative z-10'>
@@ -28,17 +30,41 @@ export default function Home() {
 
         <section id="featured-projects">
             <h2 className="font-headline text-base font-medium text-muted-foreground mb-8 sr-only">Featured Projects</h2>
-            <div className="space-y-8">
+            <div className="flex flex-col gap-16 md:gap-24">
                 {projects.filter(p => p.featured).map((project, idx) => (
-                    <motion.div
-                        key={project.slug}
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.5 }}
-                        transition={{ delay: idx * 0.1, duration: 0.5 }}
-                    >
-                        <ProjectRow project={project} />
-                    </motion.div>
+                     <Link href={`/projects/${project.slug}`} key={project.slug}>
+                        <motion.div
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, amount: 0.2 }}
+                            transition={{ duration: 0.5 }}
+                            className="group"
+                        >
+                            <div className="relative aspect-video rounded-lg overflow-hidden mb-4">
+                                <Image 
+                                    src={project.imageUrl}
+                                    alt={project.title}
+                                    fill
+                                    className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500 ease-in-out"
+                                    data-ai-hint="project hero image"
+                                />
+                                <div className="absolute inset-0 bg-black/20"></div>
+                                <h3 className="absolute inset-0 flex items-center justify-center text-5xl md:text-7xl font-headline text-white font-medium">
+                                    {project.title}
+                                </h3>
+                                <div className="absolute top-4 left-4 text-white font-mono text-lg md:text-xl [writing-mode:vertical-lr]">
+                                    0{idx + 1}
+                                </div>
+                            </div>
+                            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-4">
+                                <div>
+                                    <p className="text-muted-foreground">{project.tags.join(' / ')}</p>
+                                    <p className="text-foreground/80 md:text-lg">{project.role}</p>
+                                </div>
+                                <Button variant="outline" className="shrink-0">View Project <ArrowUpRight className="ml-2" /></Button>
+                            </div>
+                        </motion.div>
+                    </Link>
                 ))}
             </div>
         </section>
