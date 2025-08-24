@@ -2,8 +2,13 @@
 import { motion } from 'framer-motion';
 import { projects } from '@/lib/data';
 import { ProjectRow } from './_components/project-row';
-import { HeroBlob } from './_components/hero-blob';
 import { ArrowDown } from 'lucide-react';
+import dynamic from 'next/dynamic';
+
+const HeroBlob = dynamic(() => import('./_components/hero-blob').then(m => m.HeroBlob), {
+    ssr: false,
+});
+
 
 export default function Home() {
   return (
