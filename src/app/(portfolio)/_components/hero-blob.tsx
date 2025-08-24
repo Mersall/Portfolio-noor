@@ -2,10 +2,10 @@
 
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
-import { Mesh, TorusKnotGeometry } from 'three';
+import { Mesh, IcosahedronGeometry } from 'three';
 
 function Knot() {
-  const meshRef = useRef<Mesh<TorusKnotGeometry>>(null);
+  const meshRef = useRef<Mesh<IcosahedronGeometry>>(null);
   
   useFrame(() => {
     if (meshRef.current) {
@@ -16,8 +16,8 @@ function Knot() {
 
   return (
     <mesh ref={meshRef}>
-        <torusKnotGeometry args={[1, 0.3, 128, 16]} />
-        <meshStandardMaterial color="#4B0082" roughness={0.3} metalness={0.5} />
+        <icosahedronGeometry args={[1, 0]} />
+        <meshStandardMaterial color="#4B0082" roughness={0.3} metalness={0.5} wireframe />
     </mesh>
   );
 }
