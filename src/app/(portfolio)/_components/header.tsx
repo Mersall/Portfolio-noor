@@ -13,20 +13,19 @@ const Logo = () => (
 )
 
 const navLinks = [
-    { href: '/', label: 'Home' },
+    { href: '/about', label: 'Profile' },
     { href: '/projects', label: 'Projects' },
-    { href: '/about', label: 'About' },
     { href: '/contact', label: 'Contact' },
 ];
 
 const MenuLink = ({ href, label, onClick }: { href: string, label: string, onClick: () => void }) => {
     return (
         <motion.div
-            initial={{ y: 20, opacity: 0 }}
+            initial={{ y: 40, opacity: 0 }}
             animate={{ y: 0, opacity: 1, transition: { delay: 0.3, ease: 'easeOut' } }}
             className="overflow-hidden"
         >
-            <Link href={href} onClick={onClick} className="text-5xl md:text-7xl font-headline font-medium hover-underline-animation">
+            <Link href={href} onClick={onClick} className="text-6xl md:text-8xl font-serif hover-underline-animation">
                 {label}
             </Link>
         </motion.div>
@@ -39,11 +38,19 @@ const FullscreenMenu = ({ onClose }: { onClose: () => void }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, transition: { duration: 0.3, ease: 'easeOut' } }}
             exit={{ opacity: 0, transition: { duration: 0.3, ease: 'easeIn' } }}
-            className="fixed inset-0 bg-background z-40 p-4 md:p-8 flex flex-col justify-center"
+            className="fixed inset-0 bg-background z-40 p-4 md:p-8 flex flex-col"
         >
-            <nav className="flex flex-col items-start gap-4">
-                {navLinks.map(link => <MenuLink key={link.href} {...link} onClick={onClose} />)}
-            </nav>
+            <header className="flex items-center justify-between text-foreground">
+                <Logo />
+                <button onClick={onClose} className="font-medium hover-underline-animation">
+                    Close
+                </button>
+            </header>
+            <div className="flex-grow flex flex-col justify-center">
+                <nav className="flex flex-col items-start gap-4">
+                    {navLinks.map(link => <MenuLink key={link.href} {...link} onClick={onClose} />)}
+                </nav>
+            </div>
         </motion.div>
     );
 }
