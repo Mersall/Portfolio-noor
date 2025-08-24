@@ -20,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
          <link rel="stylesheet" href="https://use.typekit.net/euh3sbe.css" />
       </head>

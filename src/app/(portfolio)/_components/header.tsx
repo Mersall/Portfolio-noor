@@ -7,8 +7,8 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const Logo = () => (
-    <Link href="/" className="font-headline text-xl font-medium">
-        Artfolio
+    <Link href="/" className="font-medium">
+        James Finch * Digital Product Design
     </Link>
 )
 
@@ -72,11 +72,11 @@ export function Header() {
 
     return (
         <>
-            <header className="sticky top-0 z-50 py-6">
+            <header className="sticky top-0 z-50 py-6 mix-blend-difference text-white">
                 <div className="container mx-auto flex items-center justify-between px-4 md:px-8">
                     <Logo />
-                    <button onClick={toggleMenu} className="font-medium hover-underline-animation">
-                        Menu
+                    <button onClick={toggleMenu} className="font-medium hover-underline-animation flex items-center gap-2">
+                        Menu <span className="h-2.5 w-2.5 rounded-full bg-white block"></span>
                     </button>
                 </div>
             </header>
