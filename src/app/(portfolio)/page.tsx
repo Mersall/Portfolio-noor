@@ -1,7 +1,7 @@
 'use client';
 import { motion } from 'framer-motion';
 import { projects } from '@/lib/data';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -17,12 +17,12 @@ export default function Home() {
     <div className="space-y-16 md:space-y-24 relative">
         <section className="relative flex flex-col justify-center items-center text-center min-h-[80vh]">
             <HeroBlob />
-            <div className='relative z-10'>
+            <div className='relative z-10 flex flex-col items-center justify-center min-h-[60vh] text-center'>
                 <h1 className="text-2xl md:text-3xl font-medium tracking-tight max-w-2xl mx-auto">
-                    Hi, I'm James—a digital product designer based in Amsterdam. I enjoy crafting products with a focus on user experience and visual design.
+                    Welcome, I design and code digital experiences with craft and care.
                 </h1>
-                <p className="flex items-center justify-center gap-2 mt-4 text-muted-foreground">
-                    Selected works below <ArrowDown className="h-4 w-4" />
+                <p className="flex items-center justify-center gap-2 mt-auto text-muted-foreground">
+                    Selected works below ↓
                 </p>
             </div>
         </section>
@@ -65,7 +65,7 @@ export default function Home() {
                                     <p className="text-muted-foreground">{project.summary}</p>
                                 </div>
                                 <div className="md:col-span-1 md:text-right">
-                                     <Button variant="outline" className="shrink-0">Full Project</Button>
+                                     <Button variant="outline" className="shrink-0 rounded-full">Full Project</Button>
                                 </div>
                             </div>
                         </motion.div>
