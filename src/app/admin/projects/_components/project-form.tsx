@@ -11,8 +11,9 @@ import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDes
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Project } from '@/lib/data';
-import { Trash2 } from 'lucide-react';
+import { Trash2, FileUp } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { Switch } from '@/components/ui/switch';
 
 const projectSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
@@ -235,11 +236,37 @@ export function ProjectForm({ project }: ProjectFormProps) {
                             name="imageUrl"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Image URL</FormLabel>
+                                    <FormLabel>Main Image</FormLabel>
+                                    <FormControl>
+                                        <div className="relative">
+                                            <Input placeholder="Paste image URL here..." {...field} className="pl-10" />
+                                            <FileUp className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                        </div>
+                                    </FormControl>
+                                    <FormDescription>
+                                        For now, paste a URL. Upload functionality will be added later.
+                                    </FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="featured"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                                <div className="space-y-0.5">
+                                    <FormLabel>Featured Project</FormLabel>
+                                    <FormDescription>
+                                        Mark this project to feature it on the homepage.
+                                    </FormDescription>
+                                </div>
                                 <FormControl>
-                                    <Input placeholder="https://..." {...field} />
+                                    <Switch
+                                        checked={field.value}
+                                        onCheckedChange={field.onChange}
+                                    />
                                 </FormControl>
-                                <FormMessage />
                                 </FormItem>
                             )}
                         />
