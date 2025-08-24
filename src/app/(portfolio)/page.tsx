@@ -19,7 +19,7 @@ export default function Home() {
             <HeroBlob />
             <div className='relative z-10'>
                 <h1 className="text-2xl md:text-3xl font-medium tracking-tight">
-                    Welcome, I design and code digital experiences with craft and care.
+                    Hi, I'm James. I'm a product designer focused on creating digital experiences.
                 </h1>
                 <p className="flex items-center justify-center gap-2 mt-4 text-muted-foreground">
                     Selected works below <ArrowDown className="h-4 w-4" />
