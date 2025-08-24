@@ -59,9 +59,14 @@ export function Header() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const pathname = usePathname();
-    const { scrollY } = useScroll();
+    const { scrollYProgress } = useScroll();
 
-    const x = useTransform(scrollY, [0, 300], ['-101%', '0%']);
+    // Multiply progress by 5 to make it loop 5 times
+    const multiProgress = useTransform(scrollYProgress, (pos) => pos * 5);
+    // Get the fractional part of the progress to create a repeating 0-1 cycle
+    const cycleProgress = useTransform(multiProgress, (pos) => pos % 1);
+    // Map the cycling progress to the x-position of the fill
+    const x = useTransform(cycleProgress, [0, 1], ['-100%', '0%']);
 
 
     useEffect(() => {
