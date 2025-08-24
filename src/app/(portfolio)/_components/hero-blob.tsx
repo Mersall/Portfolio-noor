@@ -1,62 +1,23 @@
 'use client';
 
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useRef, useMemo } from 'react';
-import { Mesh, ShaderMaterial, IcosahedronGeometry, Vector3 } from 'three';
+import { useRef } from 'react';
+import { Mesh, TorusKnotGeometry } from 'three';
 
-const vertexShader = `
-  varying vec3 vNormal;
-  void main() {
-    vNormal = normal;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const fragmentShader = `
-  varying vec3 vNormal;
-  void main() {
-    float intensity = pow(0.5 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.0);
-    gl_FragColor = vec4(vec3(0.15), 1.0) + vec4(vec3(0.1), 1.0) * intensity;
-  }
-`;
-
-function Blob() {
-  const meshRef = useRef<Mesh<IcosahedronGeometry, ShaderMaterial>>(null);
+function Knot() {
+  const meshRef = useRef<Mesh<TorusKnotGeometry>>(null);
   
-  useFrame((state) => {
-    const { clock } = state;
+  useFrame(() => {
     if (meshRef.current) {
-      const time = clock.getElapsedTime();
-      const positions = meshRef.current.geometry.attributes.position as any;
-      const originalPositions = meshRef.current.geometry.userData.originalPositions;
-
-      for (let i = 0; i < positions.count; i++) {
-        const p = new Vector3().fromBufferAttribute(originalPositions, i);
-        
-        const noise = 0.4 * Math.sin(p.length() + time * 0.8);
-
-        p.addScaledVector(p.clone().normalize(), noise);
-
-        positions.setXYZ(i, p.x, p.y, p.z);
-      }
-      positions.needsUpdate = true;
-      meshRef.current.geometry.computeVertexNormals();
+      meshRef.current.rotation.x += 0.001;
+      meshRef.current.rotation.y += 0.002;
     }
   });
 
-  const geometry = useMemo(() => {
-    const geo = new IcosahedronGeometry(2, 64);
-    geo.userData.originalPositions = geo.attributes.position.clone();
-    return geo;
-  }, []);
-
   return (
-    <mesh ref={meshRef} geometry={geometry}>
-      <shaderMaterial
-        vertexShader={vertexShader}
-        fragmentShader={fragmentShader}
-        wireframe={false}
-      />
+    <mesh ref={meshRef}>
+        <torusKnotGeometry args={[1, 0.3, 128, 16]} />
+        <meshStandardMaterial color="#4B0082" roughness={0.3} metalness={0.5} />
     </mesh>
   );
 }
@@ -65,8 +26,10 @@ function Blob() {
 export function HeroBlob() {
   return (
     <div className="absolute inset-0 z-0">
-        <Canvas camera={{ position: [0, 0, 5.5], fov: 45 }}>
-            <Blob />
+        <Canvas camera={{ position: [0, 0, 4], fov: 45 }}>
+            <ambientLight intensity={0.5} />
+            <pointLight position={[10, 10, 10]} intensity={1} />
+            <Knot />
         </Canvas>
     </div>
   );
