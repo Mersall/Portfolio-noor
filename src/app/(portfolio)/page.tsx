@@ -37,9 +37,9 @@ const heroText = "Welcome, I design and code digital experiences with craft and 
 export default function Home() {
   return (
     <div className="space-y-16 md:space-y-24 relative">
-        <section className="relative flex flex-col justify-end min-h-screen">
+        <section className="relative flex flex-col justify-center min-h-[calc(100vh-10rem)]">
             <HeroBlob />
-            <div className='relative z-10 flex flex-col items-start text-left pb-16'>
+            <div className='relative z-10 flex flex-col items-start text-left'>
                 <motion.h1 
                     variants={sentence}
                     initial="hidden"
