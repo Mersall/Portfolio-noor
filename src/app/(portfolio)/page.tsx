@@ -76,7 +76,7 @@ export default function Home() {
                                     className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500 ease-in-out"
                                     data-ai-hint="project hero image"
                                 />
-                                <div className="absolute inset-0 bg-black/20 transition-all duration-300 group-hover:bg-transparent"></div>
+                                <div className="absolute inset-0 bg-black/40 transition-all duration-300 group-hover:bg-transparent"></div>
                                 <h3 className="absolute inset-0 flex items-center justify-center text-6xl md:text-8xl font-serif text-white font-medium">
                                     {project.title}
                                 </h3>
