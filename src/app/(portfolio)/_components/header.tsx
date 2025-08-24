@@ -100,12 +100,12 @@ export function Header() {
         <>
             <header className={cn(
                 "sticky top-0 z-50 py-6 transition-colors duration-300",
-                scrolled ? "bg-background/80 text-foreground backdrop-blur-sm" : "bg-transparent text-white"
+                scrolled || menuOpen ? "bg-background/80 text-foreground backdrop-blur-sm" : "bg-transparent text-white"
             )}>
                 <div className="container mx-auto flex items-center justify-between px-4 md:px-8">
                     <Logo />
                     <button onClick={toggleMenu} className="font-medium flex items-center gap-2">
-                        Menu
+                        {menuOpen ? 'Close' : 'Menu'}
                         <div className="relative w-3 h-3 rounded-full bg-white overflow-hidden">
                             <motion.div
                                 className="absolute inset-0 bg-black"
