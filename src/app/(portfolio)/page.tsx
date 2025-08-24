@@ -12,6 +12,27 @@ const HeroBlob = dynamic(() => import('./_components/hero-blob').then(m => m.Her
     ssr: false,
 });
 
+const sentence = {
+    hidden: { opacity: 0 },
+    visible: {
+        opacity: 1,
+        transition: {
+            delay: 0.5,
+            staggerChildren: 0.08,
+        },
+    },
+}
+
+const letter = {
+    hidden: { opacity: 0, y: 50 },
+    visible: {
+        opacity: 1,
+        y: 0,
+    },
+}
+
+const heroText = "Welcome, I design and code digital experiences with craft and care. Selected works below ↓";
+
 
 export default function Home() {
   return (
@@ -19,12 +40,18 @@ export default function Home() {
         <section className="relative flex flex-col justify-end min-h-[80vh]">
             <HeroBlob />
             <div className='relative z-10 flex flex-col items-start text-left pb-16'>
-                <h1 className="text-4xl md:text-5xl font-serif font-medium tracking-tight max-w-3xl">
-                    Welcome, I design and code digital experiences with craft and care.
-                </h1>
-                <p className="flex items-center justify-center gap-2 mt-4 text-muted-foreground font-serif">
-                    Selected works below ↓
-                </p>
+                <motion.h1 
+                    variants={sentence}
+                    initial="hidden"
+                    animate="visible"
+                    className="text-4xl md:text-5xl font-serif font-medium tracking-tight max-w-3xl"
+                >
+                    {heroText.split(" ").map((word, index) => (
+                        <motion.span key={word + "-" + index} variants={letter} className="inline-block mr-[0.25em]">
+                            {word}
+                        </motion.span>
+                    ))}
+                </motion.h1>
             </div>
         </section>
 
