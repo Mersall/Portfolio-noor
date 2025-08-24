@@ -101,10 +101,12 @@ export function Header() {
             )}>
                 <div className="container mx-auto flex items-center justify-between px-4 md:px-8">
                     <Logo />
-                    <button onClick={toggleMenu} className="font-medium">
-                        <div className="hover-underline-animation flex items-center gap-2">
-                           Menu <span className={cn("h-3 w-3 rounded-full", scrolled ? "bg-foreground" : "bg-white")}></span>
-                        </div>
+                    <button onClick={toggleMenu} className="font-medium flex items-center gap-2">
+                        Menu
+                        <span className={cn(
+                            "h-3 w-3 rounded-full transition-colors duration-300",
+                            scrolled ? "bg-foreground" : "bg-white"
+                        )}></span>
                     </button>
                 </div>
             </header>
