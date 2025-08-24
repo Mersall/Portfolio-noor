@@ -15,13 +15,13 @@ const HeroBlob = dynamic(() => import('./_components/hero-blob').then(m => m.Her
 export default function Home() {
   return (
     <div className="space-y-16 md:space-y-24 relative">
-        <section className="relative flex flex-col justify-center items-center text-center min-h-[80vh]">
+        <section className="relative flex flex-col justify-end min-h-[80vh]">
             <HeroBlob />
-            <div className='relative z-10 flex flex-col items-center justify-center min-h-[60vh] text-center'>
-                <h1 className="text-xl md:text-2xl font-body font-normal tracking-tight max-w-3xl mx-auto text-muted-foreground">
+            <div className='relative z-10 flex flex-col items-start text-left pb-16'>
+                <h1 className="text-4xl md:text-5xl font-serif font-medium tracking-tight max-w-3xl">
                     Welcome, I design and code digital experiences with craft and care.
                 </h1>
-                <p className="flex items-center justify-center gap-2 mt-auto text-muted-foreground">
+                <p className="flex items-center justify-center gap-2 mt-4 text-muted-foreground">
                     Selected works below ↓
                 </p>
             </div>
