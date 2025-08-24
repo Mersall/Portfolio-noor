@@ -83,8 +83,8 @@ export function Header() {
                 <div className="container mx-auto flex items-center justify-between px-4 md:px-8">
                     <Logo />
                     <button onClick={toggleMenu} className="font-medium">
-                        <div className="hover-underline-animation flex items-center gap-2">
-                           Menu <span className="h-2.5 w-2.5 rounded-full bg-white block"></span>
+                        <div className="hover-underline-animation flex items-center gap-1.5">
+                           Menu <span className="h-3 w-3 rounded-full bg-white block"></span>
                         </div>
                     </button>
                 </div>
