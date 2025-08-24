@@ -1,6 +1,11 @@
+
+'use client';
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Linkedin } from "lucide-react";
+import { getSettings, SiteSettings } from "@/lib/store/settings";
+import { useEffect, useState } from "react";
 
 const MailIcon = () => (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -9,18 +14,26 @@ const MailIcon = () => (
     </svg>
 )
 
-
 export function Footer() {
+    const [settings, setSettings] = useState<SiteSettings | null>(null);
+
+    useEffect(() => {
+        getSettings().then(setSettings);
+    }, []);
+
+    const linkedinUrl = settings?.linkedinUrl || '#';
+    const email = settings?.email || 'hello@artfolio.com';
+
     return (
         <footer className="py-16">
             <div className="container mx-auto px-4 md:px-8">
                 <div className="flex flex-col md:flex-row justify-end items-center gap-8 border-t pt-8">
                     <div className="flex items-center gap-2">
                         <Button variant="ghost" size="icon" asChild>
-                            <Link href="#"><Linkedin /></Link>
+                            <Link href={linkedinUrl} target="_blank"><Linkedin /></Link>
                         </Button>
                         <Button variant="ghost" size="icon" asChild>
-                            <Link href="mailto:hello@artfolio.com"><MailIcon /></Link>
+                            <Link href={`mailto:${email}`}><MailIcon /></Link>
                         </Button>
                     </div>
                 </div>

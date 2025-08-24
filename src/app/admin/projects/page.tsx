@@ -1,12 +1,13 @@
 
 'use client'
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, MoreHorizontal, Edit, Trash2 } from "lucide-react";
+import { Plus, MoreHorizontal, Edit, Trash2, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { projects as initialProjects, Project } from "@/lib/data";
+import { Project } from "@/lib/data";
+import { getProjects, deleteProject } from "@/lib/store/projects";
 import {
   Table,
   TableBody,
@@ -33,16 +34,52 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminProjectsPage() {
-    const [projects, setProjects] = useState<Project[]>(initialProjects);
+    const [projects, setProjects] = useState<Project[]>([]);
+    const [loading, setLoading] = useState(true);
     const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
+    const { toast } = useToast();
 
-    const handleDelete = () => {
+    useEffect(() => {
+        async function fetchProjects() {
+            try {
+                setLoading(true);
+                const fetchedProjects = await getProjects();
+                setProjects(fetchedProjects);
+            } catch (error) {
+                console.error("Failed to fetch projects", error);
+                toast({
+                    title: "Error",
+                    description: "Could not load projects.",
+                    variant: "destructive"
+                });
+            } finally {
+                setLoading(false);
+            }
+        }
+        fetchProjects();
+    }, [toast]);
+
+    const handleDelete = async () => {
         if (projectToDelete) {
-            setProjects(projects.filter(p => p.slug !== projectToDelete.slug));
-            setProjectToDelete(null);
+            try {
+                await deleteProject(projectToDelete.slug);
+                setProjects(projects.filter(p => p.slug !== projectToDelete.slug));
+                toast({
+                    title: "Project Deleted",
+                    description: `The project "${projectToDelete.title}" has been deleted.`
+                });
+            } catch (error) {
+                 toast({
+                    title: "Error",
+                    description: "Could not delete the project.",
+                    variant: "destructive"
+                });
+            } finally {
+                setProjectToDelete(null);
+            }
         }
     };
 
@@ -63,7 +100,11 @@ export default function AdminProjectsPage() {
                     <CardDescription>Manage your creative work here. You have {projects.length} projects.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    {projects.length > 0 ? (
+                    {loading ? (
+                        <div className="flex justify-center items-center h-48">
+                            <Loader2 className="h-8 w-8 animate-spin" />
+                        </div>
+                    ) : projects.length > 0 ? (
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -78,12 +119,12 @@ export default function AdminProjectsPage() {
                                 {projects.map((project) => (
                                     <TableRow key={project.slug}>
                                         <TableCell>
-                                            <Image src={project.imageUrl} alt={project.title} width={60} height={40} className="rounded-md object-cover" />
+                                            <Image src={project.imageUrl || 'https://placehold.co/60x40.png'} alt={project.title} width={60} height={40} className="rounded-md object-cover" />
                                         </TableCell>
                                         <TableCell className="font-medium">{project.title}</TableCell>
                                         <TableCell>{project.year}</TableCell>
                                         <TableCell>
-                                            <div className="flex gap-1">
+                                            <div className="flex gap-1 flex-wrap">
                                                 {project.tags.map(tag => <Badge key={tag} variant="secondary">{tag}</Badge>)}
                                             </div>
                                         </TableCell>

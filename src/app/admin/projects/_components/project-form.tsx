@@ -11,11 +11,12 @@ import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDes
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Project } from '@/lib/data';
-import { Trash2, UploadCloud } from 'lucide-react';
+import { createProject, updateProject } from '@/lib/store/projects';
+import { Trash2, UploadCloud, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Switch } from '@/components/ui/switch';
 import Image from 'next/image';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 const projectSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
@@ -23,7 +24,8 @@ const projectSchema = z.object({
   role: z.string().min(1, 'Role is required.'),
   summary: z.string().min(1, 'Summary is required.'),
   description: z.string().min(1, 'Description is required.'),
-  imageUrl: z.string().url('A valid image URL is required.'),
+  imageUrl: z.string().optional(),
+  imageFile: z.instanceof(File).optional(),
   tags: z.array(z.object({ value: z.string().min(1, 'Tag cannot be empty.') })),
   year: z.coerce.number().min(1900, 'Year must be after 1900.').max(new Date().getFullYear() + 1, 'Year cannot be in the future.'),
   featured: z.boolean(),
@@ -40,6 +42,9 @@ export function ProjectForm({ project }: ProjectFormProps) {
   const router = useRouter();
   const isEditing = !!project;
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  const [imagePreview, setImagePreview] = useState<string | null>(project?.imageUrl || null);
 
   const defaultValues = isEditing ? {
       ...project,
@@ -67,17 +72,39 @@ export function ProjectForm({ project }: ProjectFormProps) {
   });
 
 
-  const onSubmit = (data: ProjectFormValues) => {
-    const finalData = {
-        ...data,
-        tags: data.tags.map(t => t.value)
+  const onSubmit = async (data: ProjectFormValues) => {
+    setIsSubmitting(true);
+    try {
+        const projectData = {
+            ...data,
+            tags: data.tags.map(t => t.value),
+        };
+
+        if(isEditing && project?.slug) {
+            await updateProject(project.slug, projectData);
+            toast({
+                title: "Project Updated",
+                description: `The project "${data.title}" has been saved.`
+            });
+        } else {
+            await createProject(projectData as any); // Cast needed due to imageFile property
+             toast({
+                title: "Project Created",
+                description: `The project "${data.title}" has been created.`
+            });
+        }
+        router.push('/admin/projects');
+        router.refresh(); // To reflect changes in the project list
+    } catch(error) {
+        console.error(error);
+        toast({
+            title: "An error occurred",
+            description: "Could not save the project. Please try again.",
+            variant: "destructive"
+        });
+    } finally {
+        setIsSubmitting(false);
     }
-    console.log(finalData); // This is where you'd send data to Supabase
-    toast({
-        title: isEditing ? "Project Updated" : "Project Created",
-        description: `The project "${data.title}" has been saved.`
-    });
-    router.push('/admin/projects');
   };
   
   const handleImageUploadClick = () => {
@@ -87,28 +114,26 @@ export function ProjectForm({ project }: ProjectFormProps) {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      // For prototype purposes, we'll use FileReader to create a local preview.
-      // In a real app, you would upload the file to a service like Supabase Storage
-      // and get a URL back.
+      form.setValue('imageFile', file, { shouldValidate: true });
       const reader = new FileReader();
       reader.onloadend = () => {
-        const result = reader.result as string;
-        form.setValue('imageUrl', result, { shouldValidate: true });
+        setImagePreview(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
   };
-  
-  const imageUrl = form.watch('imageUrl');
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         <div className="flex items-center justify-between">
-            <h2 className="text-3xl font-headline font-bold">{isEditing ? `Edit "${project.title}"` : 'New Project'}</h2>
+            <h2 className="text-3xl font-headline font-bold">{isEditing ? `Edit "${project?.title}"` : 'New Project'}</h2>
             <div className="flex gap-2">
-                <Button variant="outline" type="button" onClick={() => router.push('/admin/projects')}>Cancel</Button>
-                <Button type="submit">{isEditing ? 'Update Project' : 'Create Project'}</Button>
+                <Button variant="outline" type="button" onClick={() => router.push('/admin/projects')} disabled={isSubmitting}>Cancel</Button>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isSubmitting ? (isEditing ? 'Updating...' : 'Creating...') : (isEditing ? 'Update Project' : 'Create Project')}
+                </Button>
             </div>
         </div>
 
@@ -190,7 +215,7 @@ export function ProjectForm({ project }: ProjectFormProps) {
                                         <FormControl>
                                             <Input {...field} />
                                         </FormControl>
-                                        <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
+                                        <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)} disabled={fields.length <= 1}>
                                             <Trash2 className="h-4 w-4" />
                                         </Button>
                                     </div>
@@ -223,7 +248,7 @@ export function ProjectForm({ project }: ProjectFormProps) {
                                 <FormItem>
                                 <FormLabel>Slug</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="unique-project-slug" {...field} />
+                                    <Input placeholder="unique-project-slug" {...field} disabled={isEditing} />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>
@@ -290,18 +315,18 @@ export function ProjectForm({ project }: ProjectFormProps) {
                                     <FormControl>
                                         <div className='flex flex-col items-center justify-center space-y-4'>
                                             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
-                                            {imageUrl ? (
+                                            {imagePreview ? (
                                                 <div className='relative w-full aspect-video rounded-md overflow-hidden border'>
-                                                    <Image src={imageUrl} alt="Project preview" fill className='object-cover' />
+                                                    <Image src={imagePreview} alt="Project preview" fill className='object-cover' />
                                                 </div>
                                             ) : (
                                                 <div className='w-full aspect-video rounded-md border-2 border-dashed flex items-center justify-center'>
                                                     <p className='text-muted-foreground'>No image provided</p>
                                                 </div>
                                             )}
-                                            <Button type="button" variant="outline" onClick={handleImageUploadClick} className='w-full'>
+                                            <Button type="button" variant="outline" onClick={handleImageUploadClick} className='w-full' disabled={isSubmitting}>
                                                 <UploadCloud className="mr-2" />
-                                                {imageUrl ? 'Change Image' : 'Upload Image'}
+                                                {imagePreview ? 'Change Image' : 'Upload Image'}
                                             </Button>
                                         </div>
                                     </FormControl>

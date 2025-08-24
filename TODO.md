@@ -21,4 +21,5 @@ This file tracks the development tasks for creating a fully manageable portfolio
 
 -   **Admin & Authentication**
     -   [x] **Secure Login:** Implement a simple, client-side-only login page to prototype the admin area's authentication flow.
-    -   [ ] **Data Persistence:** (Your task) Connect the frontend to your Supabase backend to save all this data.
+    -   [x] **Data Persistence:** (Your task) Connect the frontend to your Supabase backend to save all this data.
+

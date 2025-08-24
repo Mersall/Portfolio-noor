@@ -1,7 +1,9 @@
-import { projects, Project } from '@/lib/data';
+
+import { getProject } from '@/lib/store/projects';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
+import ReactMarkdown from 'react-markdown';
 
 type ProjectPageProps = {
   params: {
@@ -9,18 +11,8 @@ type ProjectPageProps = {
   };
 };
 
-export async function generateStaticParams() {
-  return projects.map((project) => ({
-    slug: project.slug,
-  }));
-}
-
-function getProject(slug: string): Project | undefined {
-  return projects.find((project) => project.slug === slug);
-}
-
-export default function ProjectPage({ params }: ProjectPageProps) {
-  const project = getProject(params.slug);
+export default async function ProjectPage({ params }: ProjectPageProps) {
+  const project = await getProject(params.slug);
 
   if (!project) {
     notFound();
@@ -35,20 +27,20 @@ export default function ProjectPage({ params }: ProjectPageProps) {
         ))}
       </div>
 
-      <div className="aspect-video overflow-hidden rounded-lg border">
+      <div className="aspect-video overflow-hidden rounded-lg border relative">
         <Image
-          src={project.imageUrl}
+          src={project.imageUrl || 'https://placehold.co/1200x675.png'}
           alt={project.title}
-          width={1200}
-          height={675}
+          fill
           className="w-full h-full object-cover"
           data-ai-hint="project hero image"
+          priority
         />
       </div>
 
       <div className="prose prose-lg max-w-none dark:prose-invert">
         <p className="lead text-xl text-muted-foreground">{project.summary}</p>
-        <p>{project.description}</p>
+        <ReactMarkdown>{project.description}</ReactMarkdown>
       </div>
     </article>
   );

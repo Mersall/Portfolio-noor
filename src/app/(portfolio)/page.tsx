@@ -1,12 +1,16 @@
 
 'use client';
 import { motion } from 'framer-motion';
-import { projects } from '@/lib/data';
+import { Project } from '@/lib/data';
 import { ArrowDown } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { HeroBlob } from './_components/hero-blob';
+import { useEffect, useState } from 'react';
+import { getProjects } from '@/lib/store/projects';
+import { getSettings, SiteSettings } from '@/lib/store/settings';
+import { Loader2 } from 'lucide-react';
 
 const sentence = {
     hidden: { opacity: 0 },
@@ -27,10 +31,40 @@ const letter = {
     },
 }
 
-const heroText = "Welcome, I design and code digital experiences with craft and care. Selected works below ↓";
-
-
 export default function Home() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchData() {
+        try {
+            setLoading(true);
+            const [fetchedProjects, fetchedSettings] = await Promise.all([
+                getProjects(),
+                getSettings()
+            ]);
+            setProjects(fetchedProjects.filter(p => p.featured));
+            setSettings(fetchedSettings);
+        } catch (error) {
+            console.error("Failed to fetch data", error);
+        } finally {
+            setLoading(false);
+        }
+    }
+    fetchData();
+  }, []);
+
+  const heroText = settings?.heroHeadline || "Welcome, I design and code digital experiences with craft and care. Selected works below ↓";
+
+  if (loading) {
+      return (
+        <div className="flex flex-col justify-center items-center min-h-[calc(100vh-10rem)]">
+            <Loader2 className="h-16 w-16 animate-spin" />
+        </div>
+      )
+  }
+
   return (
     <div className="space-y-16 md:space-y-24 relative">
         <section className="relative flex flex-col justify-center min-h-[calc(100vh-10rem)]">
@@ -66,7 +100,7 @@ export default function Home() {
                         >
                             <div className="relative aspect-video rounded-lg overflow-hidden mb-4">
                                 <Image 
-                                    src={project.imageUrl}
+                                    src={project.imageUrl || 'https://placehold.co/1200x675.png'}
                                     alt={project.title}
                                     fill
                                     className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500 ease-in-out"

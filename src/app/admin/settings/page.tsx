@@ -12,7 +12,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Check } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
+import { getSettings, saveSettings } from '@/lib/store/settings';
 
 const settingsSchema = z.object({
   heroHeadline: z.string().min(1, 'Headline is required.'),
@@ -22,8 +23,8 @@ const settingsSchema = z.object({
   
   // Theme
   colorPrimary: z.string().regex(/^hsl\(\d{1,3}, \d{1,3}%, \d{1,3}%\)$/, { message: 'Must be a valid HSL color string' }),
-  colorBackground: z.string().regex(/^hsl(\(.*\))$/),
-  colorAccent: z.string().regex(/^hsl(\(.*\))$/),
+  colorBackground: z.string().regex(/^hsl\((\d{1,3}(?:\.\d+)?|\d+), (\d{1,3}(?:\.\d+)?)%, (\d{1,3}(?:\.\d+)?)%\)$/, { message: 'Must be a valid HSL color string' }),
+  colorAccent: z.string().regex(/^hsl\((\d{1,3}(?:\.\d+)?|\d+), (\d{1,3}(?:\.\d+)?)%, (\d{1,3}(?:\.\d+)?)%\)$/, { message: 'Must be a valid HSL color string' }),
 });
 
 type SettingsFormValues = z.infer<typeof settingsSchema>;
@@ -55,7 +56,7 @@ const getHslFromCss = (variable: string) => {
 // Helper to set HSL string to CSS variables
 const setHslToCss = (variable: string, hslString: string) => {
     if (typeof window === 'undefined') return;
-    const match = hslString.match(/hsl\((\d+),\s*([\d.]+)%,\s*([\d.]+)%\)/);
+    const match = hslString.match(/hsl\((\d+(?:\.\d+)?|\d+),\s*([\d.]+)%,\s*([\d.]+)%\)/);
     if(match) {
         const [, h, s, l] = match;
         document.documentElement.style.setProperty(variable, `${h} ${s}% ${l}%`);
@@ -65,57 +66,77 @@ const setHslToCss = (variable: string, hslString: string) => {
 
 export default function SettingsPage() {
     const { toast } = useToast();
-    const [defaultValues, setDefaultValues] = useState<SettingsFormValues | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [loading, setLoading] = useState(true);
 
-    // Load initial values from localStorage or defaults
-    useEffect(() => {
-       const savedSettings = localStorage.getItem('siteSettings');
-       if (savedSettings) {
-           setDefaultValues(JSON.parse(savedSettings));
-       } else {
-           setDefaultValues({
-                heroHeadline: "Welcome, I design and code digital experiences with craft and care. Selected works below ↓",
-                aboutMeText: "Hello! I'm an artist and designer with a passion for creating intuitive, beautiful, and functional user experiences. With a background in fine arts and a love for technology, I bridge the gap between aesthetics and usability.\n\nMy work is driven by empathy for the user and a meticulous attention to detail. I believe that good design is not just about how it looks, but about how it feels and functions. I strive to create products that are not only visually appealing but also a joy to use.\n\nWhen I'm not designing, you can find me sketching in a coffee shop, exploring new hiking trails, or getting lost in a good book.",
-                linkedinUrl: '#',
-                email: 'hello@artfolio.com',
-                colorPrimary: getHslFromCss('--primary'),
-                colorBackground: getHslFromCss('--background'),
-                colorAccent: getHslFromCss('--accent'),
-           })
-       }
-    }, [])
-    
-
-  const form = useForm<SettingsFormValues>({
-    resolver: zodResolver(settingsSchema),
-    values: defaultValues || undefined // Use values instead of defaultValues to make it reactive
-  });
-
-  const onSubmit = (data: SettingsFormValues) => {
-    // Save to localStorage for this prototype
-    localStorage.setItem('siteSettings', JSON.stringify(data));
-
-    // Update live CSS variables
-    setHslToCss('--primary', data.colorPrimary);
-    setHslToCss('--background', data.colorBackground);
-    setHslToCss('--accent', data.colorAccent);
-
-    toast({
-        title: "Settings Saved",
-        description: "Your site-wide settings have been updated."
+    const form = useForm<SettingsFormValues>({
+        resolver: zodResolver(settingsSchema),
     });
+
+    useEffect(() => {
+        async function loadSettings() {
+            setLoading(true);
+            try {
+                let settings = await getSettings();
+                if (!settings) {
+                    settings = {
+                        heroHeadline: "Welcome, I design and code digital experiences with craft and care. Selected works below ↓",
+                        aboutMeText: "Hello! I'm an artist and designer with a passion for creating intuitive, beautiful, and functional user experiences. With a background in fine arts and a love for technology, I bridge the gap between aesthetics and usability.\n\nMy work is driven by empathy for the user and a meticulous attention to detail. I believe that good design is not just about how it looks, but about how it feels and functions. I strive to create products that are not only visually appealing but also a joy to use.\n\nWhen I'm not designing, you can find me sketching in a coffee shop, exploring new hiking trails, or getting lost in a good book.",
+                        linkedinUrl: 'https://linkedin.com',
+                        email: 'hello@artfolio.com',
+                        colorPrimary: getHslFromCss('--primary'),
+                        colorBackground: getHslFromCss('--background'),
+                        colorAccent: getHslFromCss('--accent'),
+                   };
+                }
+                form.reset(settings);
+            } catch (error) {
+                console.error("Failed to load settings", error);
+                toast({ title: "Error", description: "Could not load settings.", variant: "destructive" });
+            } finally {
+                setLoading(false);
+            }
+        }
+        loadSettings();
+    }, [form, toast]);
+
+
+  const onSubmit = async (data: SettingsFormValues) => {
+    setIsSubmitting(true);
+    try {
+        await saveSettings(data);
+        // Update live CSS variables
+        setHslToCss('--primary', data.colorPrimary);
+        setHslToCss('--background', data.colorBackground);
+        setHslToCss('--accent', data.colorAccent);
+
+        toast({
+            title: "Settings Saved",
+            description: "Your site-wide settings have been updated."
+        });
+    } catch (error) {
+        console.error("Failed to save settings", error);
+        toast({ title: "Error", description: "Could not save settings.", variant: "destructive" });
+    } finally {
+        setIsSubmitting(false);
+    }
   };
 
   const handlePaletteSelect = (palette: Palette) => {
-      form.setValue('colorPrimary', palette.primary);
-      form.setValue('colorBackground', palette.background);
-      form.setValue('colorAccent', palette.accent);
+      form.setValue('colorPrimary', palette.primary, { shouldDirty: true });
+      form.setValue('colorBackground', palette.background, { shouldDirty: true });
+      form.setValue('colorAccent', palette.accent, { shouldDirty: true });
   }
 
   const currentBackground = form.watch('colorBackground');
 
-  if (!defaultValues) {
-      return <div>Loading settings...</div>
+  if (loading) {
+      return (
+        <div className="flex items-center justify-center min-h-[50vh]">
+            <Loader2 className="h-8 w-8 animate-spin" />
+            <p className="ml-2">Loading settings...</p>
+        </div>
+      );
   }
 
   return (
@@ -123,7 +144,10 @@ export default function SettingsPage() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         <div className="flex items-center justify-between">
             <h2 className="text-3xl font-headline font-bold">Site Settings</h2>
-            <Button type="submit">Save Changes</Button>
+            <Button type="submit" disabled={isSubmitting || !form.formState.isDirty}>
+                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isSubmitting ? 'Saving...' : 'Save Changes'}
+            </Button>
         </div>
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
