@@ -18,7 +18,7 @@ export default function Home() {
         <section className="relative flex flex-col justify-center items-center text-center min-h-[80vh]">
             <HeroBlob />
             <div className='relative z-10 flex flex-col items-center justify-center min-h-[60vh] text-center'>
-                <h1 className="text-2xl md:text-3xl font-medium tracking-tight max-w-2xl mx-auto">
+                <h1 className="text-4xl md:text-6xl font-headline font-medium tracking-tight max-w-3xl mx-auto">
                     Welcome, I design and code digital experiences with craft and care.
                 </h1>
                 <p className="flex items-center justify-center gap-2 mt-auto text-muted-foreground">
@@ -58,7 +58,7 @@ export default function Home() {
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 items-start mt-4">
                                 <div className="md:col-span-1">
-                                     <p className="text-foreground/80">{project.role} &mdash; {project.tags.slice(0, 1).join(' / ')}</p>
+                                     <p className="text-foreground/80">{project.role} — {project.tags.slice(0, 1).join(' / ')}</p>
                                 </div>
                                 <div className="md:col-span-1">
                                     <p className="text-muted-foreground">{project.summary}</p>

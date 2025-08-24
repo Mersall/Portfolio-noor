@@ -61,12 +61,9 @@ export function Header() {
     const pathname = usePathname();
     const { scrollYProgress } = useScroll();
 
-    // Multiply progress by 5 to make it loop 5 times
     const multiProgress = useTransform(scrollYProgress, (pos) => pos * 5);
-    // Get the fractional part of the progress to create a repeating 0-1 cycle
     const cycleProgress = useTransform(multiProgress, (pos) => pos % 1);
-    // Map the cycling progress to the x-position of the fill
-    const x = useTransform(cycleProgress, [0, 1], ['-100%', '0%']);
+    const x = useTransform(cycleProgress, [0, 1], ["-100%", "0%"]);
 
 
     useEffect(() => {
@@ -106,7 +103,7 @@ export function Header() {
         <>
             <header className={cn(
                 "sticky top-0 z-50 py-6 transition-colors duration-300",
-                scrolled ? "bg-background/80 text-foreground backdrop-blur-sm" : "mix-blend-difference text-white"
+                scrolled ? "bg-background/80 text-foreground backdrop-blur-sm" : "bg-transparent text-white"
             )}>
                 <div className="container mx-auto flex items-center justify-between px-4 md:px-8">
                     <Logo />
