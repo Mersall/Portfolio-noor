@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
@@ -59,6 +59,10 @@ export function Header() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const pathname = usePathname();
+    const { scrollY } = useScroll();
+
+    const x = useTransform(scrollY, [0, 300], ['-101%', '0%']);
+
 
     useEffect(() => {
         const handleScroll = () => {
@@ -106,8 +110,7 @@ export function Header() {
                         <div className="relative w-3 h-3 rounded-full bg-white overflow-hidden">
                             <motion.div
                                 className="absolute inset-0 bg-black"
-                                animate={{ x: scrolled ? '0%' : '-101%' }}
-                                transition={{ duration: 0.4, ease: 'easeInOut' }}
+                                style={{ x }}
                             />
                         </div>
                     </button>
