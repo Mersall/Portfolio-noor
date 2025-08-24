@@ -84,7 +84,7 @@ export function Header() {
                     <Logo />
                     <button onClick={toggleMenu} className="font-medium">
                         <div className="hover-underline-animation flex items-center gap-1.5">
-                           Menu <span className="h-3 w-3 rounded-full bg-white block"></span>
+                           Menu <span className="h-3 w-3 rounded-full bg-white"></span>
                         </div>
                     </button>
                 </div>
