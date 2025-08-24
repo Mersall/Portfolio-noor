@@ -8,14 +8,16 @@ import { ArrowDown } from 'lucide-react';
 export default function Home() {
   return (
     <div className="space-y-32 md:space-y-48 relative">
-        <HeroBlob />
         <section className="relative flex flex-col justify-center items-center text-center min-h-[60vh] md:min-h-[70vh]">
-            <h1 className="text-2xl md:text-3xl font-medium tracking-tight">
-                Welcome, I design and code digital experiences with craft and care.
-            </h1>
-            <p className="flex items-center gap-2 mt-4 text-muted-foreground">
-                Selected works below <ArrowDown className="h-4 w-4" />
-            </p>
+            <HeroBlob />
+            <div className='relative z-10'>
+                <h1 className="text-2xl md:text-3xl font-medium tracking-tight">
+                    Welcome, I design and code digital experiences with craft and care.
+                </h1>
+                <p className="flex items-center justify-center gap-2 mt-4 text-muted-foreground">
+                    Selected works below <ArrowDown className="h-4 w-4" />
+                </p>
+            </div>
         </section>
 
 

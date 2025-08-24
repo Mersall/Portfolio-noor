@@ -1,59 +1,79 @@
 'use client';
 
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
-import { MathUtils, Mesh } from 'three';
+import { useRef, useMemo } from 'react';
+import { Mesh, ShaderMaterial, IcosahedronGeometry, Vector3 } from 'three';
 import { Icosahedron } from '@react-three/drei';
 
+const vertexShader = `
+  varying vec3 vNormal;
+  void main() {
+    vNormal = normal;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const fragmentShader = `
+  varying vec3 vNormal;
+  void main() {
+    float intensity = pow(0.7 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.0);
+    gl_FragColor = vec4(vec3(1.0), 1.0) * intensity;
+  }
+`;
+
 function Blob() {
-  const meshRef = useRef<Mesh>(null);
+  const meshRef = useRef<Mesh<IcosahedronGeometry, ShaderMaterial>>(null);
+  const uniforms = useMemo(() => ({
+    u_time: { value: 0 },
+    u_intensity: { value: 0.3 },
+  }), []);
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
+    const { clock } = state;
     if (meshRef.current) {
-        meshRef.current.rotation.x += delta * 0.1;
-        meshRef.current.rotation.y += delta * 0.1;
+      meshRef.current.material.uniforms.u_time.value = 0.4 * clock.getElapsedTime();
+      
+      const time = clock.getElapsedTime();
+      const positions = meshRef.current.geometry.attributes.position as any;
+      const originalPositions = meshRef.current.geometry.userData.originalPositions;
 
-        const time = state.clock.getElapsedTime();
-        const positions = meshRef.current.geometry.attributes.position;
-        const tempPosition = new (positions.array.constructor as new (len: number) => any)(positions.count * 3);
+      for (let i = 0; i < positions.count; i++) {
+        const p = new Vector3().fromBufferAttribute(originalPositions, i);
+        
+        const noise = 0.4 * Math.sin(p.x * 2 + time * 1.5) + 0.5 * Math.sin(p.y * 3 + time * 1.2) + 0.2 * Math.sin(p.z * 4 + time * 1.1);
 
-        for (let i = 0; i < positions.count; i++) {
-            const ix = i * 3;
-            const iy = i * 3 + 1;
-            const iz = i * 3 + 2;
+        p.addScaledVector(p.clone().normalize(), noise);
 
-            const x = positions.getX(i);
-            const y = positions.getY(i);
-            const z = positions.getZ(i);
-
-            const noise = 0.2 * Math.sin(x * 2 + time) + 0.1 * Math.sin(y*2 + time);
-            
-            tempPosition[ix] = x * (1 + noise);
-            tempPosition[iy] = y * (1 + noise);
-            tempPosition[iz] = z * (1 + noise);
-        }
-
-        positions.array = tempPosition;
-        positions.needsUpdate = true;
-        meshRef.current.geometry.computeVertexNormals();
+        positions.setXYZ(i, p.x, p.y, p.z);
+      }
+      positions.needsUpdate = true;
+      meshRef.current.geometry.computeVertexNormals();
     }
   });
 
+  const geometry = useMemo(() => {
+    const geo = new IcosahedronGeometry(2, 64);
+    geo.userData.originalPositions = geo.attributes.position.clone();
+    return geo;
+  }, []);
+
   return (
-    <Icosahedron args={[2, 8]} ref={meshRef}>
-      <meshStandardMaterial color="#222222" metalness={0.6} roughness={0.2} />
-    </Icosahedron>
+    <mesh ref={meshRef} geometry={geometry}>
+      <shaderMaterial
+        vertexShader={vertexShader}
+        fragmentShader={fragmentShader}
+        uniforms={uniforms}
+        wireframe={false}
+      />
+    </mesh>
   );
 }
 
 
 export function HeroBlob() {
   return (
-    <div className="absolute inset-0 z-0 opacity-50">
-        <Canvas camera={{ position: [0, 0, 7] }}>
-            <ambientLight intensity={0.5} />
-            <directionalLight position={[10, 10, 5]} intensity={1} />
-            <directionalLight position={[-10, -10, -5]} intensity={0.5} />
+    <div className="absolute inset-0 z-0">
+        <Canvas camera={{ position: [0, 0, 5.5], fov: 45 }}>
             <Blob />
         </Canvas>
     </div>
