@@ -21,7 +21,7 @@ export default function Home() {
                 <h1 className="text-4xl md:text-5xl font-serif font-medium tracking-tight max-w-3xl">
                     Welcome, I design and code digital experiences with craft and care.
                 </h1>
-                <p className="flex items-center justify-center gap-2 mt-4 text-muted-foreground">
+                <p className="flex items-center justify-center gap-2 mt-4 text-muted-foreground font-serif">
                     Selected works below ↓
                 </p>
             </div>
