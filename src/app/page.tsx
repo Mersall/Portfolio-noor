@@ -1,48 +1,52 @@
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowRight } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
+import { ProjectCard } from './(portfolio)/_components/project-card';
+import { Header } from './(portfolio)/_components/header';
+import { Footer } from './(portfolio)/_components/footer';
+import { projects } from '@/lib/data';
+
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background p-8">
-      <div className="w-full max-w-4xl text-center">
-        <h1 className="font-headline text-5xl md:text-7xl font-bold tracking-tight text-primary">
-          Artfolio Interactive
-        </h1>
-        <p className="mt-4 text-lg md:text-xl text-muted-foreground">
-          Welcome to your new portfolio. Built for artists and designers who want to tell a story.
-        </p>
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
-          <Card className="text-left">
-            <CardHeader>
-              <CardTitle className="font-headline">Your Portfolio</CardTitle>
-              <CardDescription>View your public-facing portfolio. (Coming soon)</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button variant="outline" disabled>
-                View Site <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </CardContent>
-          </Card>
-          <Card className="text-left">
-            <CardHeader>
-              <CardTitle className="font-headline">Admin CMS</CardTitle>
-              <CardDescription>Manage your projects, settings, and content.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Link href="/admin">
-                <Button>
-                  Go to Admin <ArrowRight className="ml-2 h-4 w-4" />
+    <>
+      <Header />
+      <main className="container mx-auto px-4 md:px-8">
+        <section className="py-20 md:py-32 text-center">
+          <h1 className="font-headline text-4xl md:text-6xl font-bold tracking-tight text-primary">
+            A Visual Artist & Product Designer
+          </h1>
+          <p className="mt-4 text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
+            I create beautiful and usable interfaces, and I love what I do. This is a showcase of my favorite projects.
+          </p>
+          <div className="mt-8 flex justify-center gap-4">
+            <Button asChild size="lg">
+              <Link href="/projects">View My Work</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/about">About Me</Link>
+            </Button>
+          </div>
+        </section>
+
+        <section className="py-16">
+            <h2 className="font-headline text-3xl md:text-4xl font-bold text-center mb-12">Featured Projects</h2>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {projects.slice(0, 3).map((project) => (
+                    <ProjectCard key={project.slug} project={project} />
+                ))}
+            </div>
+            <div className="text-center mt-12">
+                <Button asChild variant="outline">
+                    <Link href="/projects">
+                        View All Projects <ArrowRight className="ml-2" />
+                    </Link>
                 </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </div>
-        <p className="mt-16 text-sm text-muted-foreground">
-          Powered by Firebase and Next.js. Designed for creatives.
-        </p>
-      </div>
-    </main>
+            </div>
+        </section>
+      </main>
+      <Footer />
+    </>
   );
 }

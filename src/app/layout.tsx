@@ -1,6 +1,8 @@
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
+import { Header } from './(portfolio)/_components/header';
+import { Footer } from './(portfolio)/_components/footer';
 
 export const metadata: Metadata = {
   title: 'Artfolio Interactive',
