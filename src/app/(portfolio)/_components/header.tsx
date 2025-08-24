@@ -57,7 +57,23 @@ const FullscreenMenu = ({ onClose }: { onClose: () => void }) => {
 
 export function Header() {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
     const pathname = usePathname();
+
+    useEffect(() => {
+        const handleScroll = () => {
+            const isScrolled = window.scrollY > 50;
+            if (isScrolled !== scrolled) {
+                setScrolled(isScrolled);
+            }
+        };
+
+        window.addEventListener('scroll', handleScroll);
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+        };
+    }, [scrolled]);
+
 
     useEffect(() => {
         if (menuOpen) {
@@ -79,12 +95,15 @@ export function Header() {
 
     return (
         <>
-            <header className="sticky top-0 z-50 py-6 mix-blend-difference text-white">
+            <header className={cn(
+                "sticky top-0 z-50 py-6 transition-colors duration-300",
+                scrolled ? "bg-background/80 text-foreground backdrop-blur-sm" : "mix-blend-difference text-white"
+            )}>
                 <div className="container mx-auto flex items-center justify-between px-4 md:px-8">
                     <Logo />
                     <button onClick={toggleMenu} className="font-medium">
-                        <div className="hover-underline-animation flex items-center gap-1.5">
-                           Menu <span className="h-3 w-3 rounded-full bg-white"></span>
+                        <div className="hover-underline-animation flex items-center gap-2">
+                           Menu <span className={cn("h-3 w-3 rounded-full", scrolled ? "bg-foreground" : "bg-white")}></span>
                         </div>
                     </button>
                 </div>
