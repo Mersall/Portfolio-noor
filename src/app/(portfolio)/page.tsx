@@ -18,8 +18,8 @@ export default function Home() {
         <section className="relative flex flex-col justify-center items-center text-center min-h-[80vh]">
             <HeroBlob />
             <div className='relative z-10'>
-                <h1 className="text-2xl md:text-3xl font-medium tracking-tight">
-                    Welcome, I design and code digital experiences with craft and care.
+                <h1 className="text-2xl md:text-3xl font-medium tracking-tight max-w-2xl mx-auto">
+                    Hi, I'm James—a digital product designer based in Amsterdam. I enjoy crafting products with a focus on user experience and visual design.
                 </h1>
                 <p className="flex items-center justify-center gap-2 mt-4 text-muted-foreground">
                     Selected works below <ArrowDown className="h-4 w-4" />
@@ -56,12 +56,17 @@ export default function Home() {
                                     0{idx + 1}
                                 </div>
                             </div>
-                            <div className="flex flex-row justify-between items-center gap-4">
-                                <div>
-                                    <p className="text-muted-foreground text-sm">{project.tags.join(' / ')}</p>
-                                    <p className="text-foreground/80">{project.role}</p>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 items-start mt-4">
+                                <div className="md:col-span-1">
+                                     <p className="text-foreground/80">{project.role}</p>
+                                    <p className="text-muted-foreground text-sm">{project.tags.slice(0, 2).join(' / ')}</p>
                                 </div>
-                                <Button variant="outline" className="shrink-0">View Project <ArrowUpRight className="ml-2" /></Button>
+                                <div className="md:col-span-1">
+                                    <p className="text-muted-foreground">{project.summary}</p>
+                                </div>
+                                <div className="md:col-span-1 md:text-right">
+                                     <Button variant="outline" className="shrink-0">Full Project</Button>
+                                </div>
                             </div>
                         </motion.div>
                     </Link>
