@@ -11,6 +11,8 @@ import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDes
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { useEffect, useState } from 'react';
+import { cn } from '@/lib/utils';
+import { Check } from 'lucide-react';
 
 const settingsSchema = z.object({
   heroHeadline: z.string().min(1, 'Headline is required.'),
@@ -20,11 +22,25 @@ const settingsSchema = z.object({
   
   // Theme
   colorPrimary: z.string().regex(/^hsl\(\d{1,3}, \d{1,3}%, \d{1,3}%\)$/, { message: 'Must be a valid HSL color string' }),
-  colorBackground: z.string().regex(/^hsl\(\d{1,3}, \d{1,3}%, \d{1,3}%\)$/, { message: 'Must be a valid HSL color string' }),
-  colorAccent: z.string().regex(/^hsl\(\d{1,3}, \d{1,3}%, \d{1,3}%\)$/, { message: 'Must be a valid HSL color string' }),
+  colorBackground: z.string().regex(/^hsl(\(.*\))$/),
+  colorAccent: z.string().regex(/^hsl(\(.*\))$/),
 });
 
 type SettingsFormValues = z.infer<typeof settingsSchema>;
+
+type Palette = {
+    name: string;
+    background: string;
+    primary: string;
+    accent: string;
+}
+
+const palettes: Palette[] = [
+    { name: 'Midnight', background: 'hsl(0, 0%, 7%)', primary: 'hsl(0, 0%, 98%)', accent: 'hsl(0, 0%, 15%)'},
+    { name: 'Paper', background: 'hsl(0, 0%, 100%)', primary: 'hsl(0, 0%, 9%)', accent: 'hsl(0, 0%, 96%)'},
+    { name: 'Slate', background: 'hsl(222, 47%, 11%)', primary: 'hsl(210, 40%, 98%)', accent: 'hsl(217, 33%, 17%)' },
+    { name: 'Latte', background: 'hsl(38, 79%, 96%)', primary: 'hsl(24, 20%, 23%)', accent: 'hsl(38, 24%, 90%)' },
+]
 
 // Helper to get HSL string from CSS variables
 const getHslFromCss = (variable: string) => {
@@ -39,7 +55,7 @@ const getHslFromCss = (variable: string) => {
 // Helper to set HSL string to CSS variables
 const setHslToCss = (variable: string, hslString: string) => {
     if (typeof window === 'undefined') return;
-    const match = hslString.match(/hsl\((\d+),\s*(\d+)%,\s*(\d+)%\)/);
+    const match = hslString.match(/hsl\((\d+),\s*([\d.]+)%,\s*([\d.]+)%\)/);
     if(match) {
         const [, h, s, l] = match;
         document.documentElement.style.setProperty(variable, `${h} ${s}% ${l}%`);
@@ -89,6 +105,14 @@ export default function SettingsPage() {
         description: "Your site-wide settings have been updated."
     });
   };
+
+  const handlePaletteSelect = (palette: Palette) => {
+      form.setValue('colorPrimary', palette.primary);
+      form.setValue('colorBackground', palette.background);
+      form.setValue('colorAccent', palette.accent);
+  }
+
+  const currentBackground = form.watch('colorBackground');
 
   if (!defaultValues) {
       return <div>Loading settings...</div>
@@ -178,51 +202,29 @@ export default function SettingsPage() {
                 <Card>
                     <CardHeader>
                         <CardTitle>Visual Theme</CardTitle>
-                        <CardDescription>Customize the look and feel of your site.</CardDescription>
+                        <CardDescription>Select a color palette for your site.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <FormField
-                            control={form.control}
-                            name="colorPrimary"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Primary Color</FormLabel>
-                                    <FormControl>
-                                        <Input {...field} />
-                                    </FormControl>
-                                    <FormDescription>e.g., hsl(0, 0%, 98%)</FormDescription>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="colorBackground"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Background Color</FormLabel>
-                                    <FormControl>
-                                        <Input {...field} />
-                                    </FormControl>
-                                     <FormDescription>e.g., hsl(0, 0%, 7%)</FormDescription>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="colorAccent"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Accent Color</FormLabel>
-                                    <FormControl>
-                                        <Input {...field} />
-                                    </FormControl>
-                                     <FormDescription>e.g., hsl(0, 0%, 15%)</FormDescription>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
+                        <div className="grid grid-cols-2 gap-4">
+                            {palettes.map((palette) => (
+                                <div key={palette.name} onClick={() => handlePaletteSelect(palette)} className="cursor-pointer">
+                                    <div className={cn(
+                                        "rounded-md border-2 p-2 transition-all",
+                                        currentBackground === palette.background ? "border-primary" : "border-transparent hover:border-primary/50"
+                                    )}>
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-sm font-medium">{palette.name}</span>
+                                            {currentBackground === palette.background && <Check className="h-5 w-5 text-primary" />}
+                                        </div>
+                                        <div className="mt-2 flex space-x-1 h-12 rounded-md overflow-hidden">
+                                            <div className="w-1/2 h-full" style={{ backgroundColor: palette.background }}></div>
+                                            <div className="w-1/4 h-full" style={{ backgroundColor: palette.primary }}></div>
+                                            <div className="w-1/4 h-full" style={{ backgroundColor: palette.accent }}></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     </CardContent>
                 </Card>
             </div>
