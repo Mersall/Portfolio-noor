@@ -14,12 +14,12 @@ export type Project = {
 export const projects: Project[] = [
     {
         slug: 'fintech-app-gen-z',
-        title: 'Fintech App for Gen Z',
-        role: 'Lead Product Designer',
-        summary: 'A mobile banking app designed to make financial literacy accessible and engaging for a younger audience.',
+        title: 'Meanwhile',
+        role: 'Development, Construction, Operation, Investment',
+        summary: 'Launching \'Meanwhile\' online, a conscious property and development group changing the way we live and disrupting the industry.',
         description: 'This case study covers the end-to-end product design process, from initial user research and persona creation to wireframing, high-fidelity prototyping, and usability testing. The goal was to lower the barrier to entry for investing and personal finance.',
         imageUrl: 'https://placehold.co/1200x675.png',
-        tags: ['Product Design', 'UI/UX', 'Mobile App'],
+        tags: ['Site Design', 'UI/UX', 'Mobile App'],
         year: 2023,
         featured: true,
     },
