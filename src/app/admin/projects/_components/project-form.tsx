@@ -15,6 +15,7 @@ import { Trash2, UploadCloud } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Switch } from '@/components/ui/switch';
 import Image from 'next/image';
+import { useRef } from 'react';
 
 const projectSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
@@ -38,6 +39,7 @@ export function ProjectForm({ project }: ProjectFormProps) {
   const { toast } = useToast();
   const router = useRouter();
   const isEditing = !!project;
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const defaultValues = isEditing ? {
       ...project,
@@ -78,11 +80,22 @@ export function ProjectForm({ project }: ProjectFormProps) {
     router.push('/admin/projects');
   };
   
-  const handleImageUpload = () => {
-    const url = window.prompt('Please paste the image URL here:');
-    if (url) {
-      // A simple URL validation could be added here
-      form.setValue('imageUrl', url, { shouldValidate: true });
+  const handleImageUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // For prototype purposes, we'll use FileReader to create a local preview.
+      // In a real app, you would upload the file to a service like Supabase Storage
+      // and get a URL back.
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = reader.result as string;
+        form.setValue('imageUrl', result, { shouldValidate: true });
+      };
+      reader.readAsDataURL(file);
     }
   };
   
@@ -276,6 +289,7 @@ export function ProjectForm({ project }: ProjectFormProps) {
                                 <FormItem>
                                     <FormControl>
                                         <div className='flex flex-col items-center justify-center space-y-4'>
+                                            <input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
                                             {imageUrl ? (
                                                 <div className='relative w-full aspect-video rounded-md overflow-hidden border'>
                                                     <Image src={imageUrl} alt="Project preview" fill className='object-cover' />
@@ -285,7 +299,7 @@ export function ProjectForm({ project }: ProjectFormProps) {
                                                     <p className='text-muted-foreground'>No image provided</p>
                                                 </div>
                                             )}
-                                            <Button type="button" variant="outline" onClick={handleImageUpload} className='w-full'>
+                                            <Button type="button" variant="outline" onClick={handleImageUploadClick} className='w-full'>
                                                 <UploadCloud className="mr-2" />
                                                 {imageUrl ? 'Change Image' : 'Upload Image'}
                                             </Button>
