@@ -52,7 +52,7 @@ export default function Home() {
                                 <h3 className="absolute inset-0 flex items-center justify-center text-5xl md:text-7xl font-headline text-white font-medium">
                                     {project.title}
                                 </h3>
-                                <div className="absolute top-4 left-4 text-white font-mono text-lg md:text-xl [writing-mode:vertical-lr]">
+                                <div className="absolute top-4 left-4 text-white font-mono text-lg md:text-xl font-medium [writing-mode:vertical-lr]">
                                     0{idx + 1}
                                 </div>
                             </div>
@@ -61,7 +61,7 @@ export default function Home() {
                                     <p className="text-muted-foreground">{project.tags.join(' / ')}</p>
                                     <p className="text-foreground/80 md:text-lg">{project.role}</p>
                                 </div>
-                                <Button variant="outline" className="shrink-0">View Project <ArrowUpRight className="ml-2" /></Button>
+                                <Button variant="outline" className="shrink-0 md:ml-auto">View Project <ArrowUpRight className="ml-2" /></Button>
                             </div>
                         </motion.div>
                     </Link>
