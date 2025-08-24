@@ -5,7 +5,6 @@ import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { ArrowUpRight } from "lucide-react";
 
 const Logo = () => (
     <Link href="/" className="font-medium">
@@ -56,13 +55,6 @@ const FullscreenMenu = ({ onClose }: { onClose: () => void }) => {
     );
 }
 
-const RightArrow = () => (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M9 18L15 12L9 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-)
-
-
 export function Header() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
@@ -109,9 +101,15 @@ export function Header() {
             )}>
                 <div className="container mx-auto flex items-center justify-between px-4 md:px-8">
                     <Logo />
-                    <button onClick={toggleMenu} className="font-medium flex items-center gap-1">
+                    <button onClick={toggleMenu} className="font-medium flex items-center gap-2">
                         Menu
-                        <RightArrow />
+                        <div className="relative w-3 h-3 rounded-full bg-white overflow-hidden">
+                            <motion.div
+                                className="absolute inset-0 bg-black"
+                                animate={{ x: scrolled ? '0%' : '-101%' }}
+                                transition={{ duration: 0.4, ease: 'easeInOut' }}
+                            />
+                        </div>
                     </button>
                 </div>
             </header>
