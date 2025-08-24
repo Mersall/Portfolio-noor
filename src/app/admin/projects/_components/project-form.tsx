@@ -11,9 +11,10 @@ import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDes
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Project } from '@/lib/data';
-import { Trash2, FileUp } from 'lucide-react';
+import { Trash2, UploadCloud } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Switch } from '@/components/ui/switch';
+import Image from 'next/image';
 
 const projectSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
@@ -21,7 +22,7 @@ const projectSchema = z.object({
   role: z.string().min(1, 'Role is required.'),
   summary: z.string().min(1, 'Summary is required.'),
   description: z.string().min(1, 'Description is required.'),
-  imageUrl: z.string().url('Please enter a valid URL.'),
+  imageUrl: z.string().url('A valid image URL is required.'),
   tags: z.array(z.object({ value: z.string().min(1, 'Tag cannot be empty.') })),
   year: z.coerce.number().min(1900, 'Year must be after 1900.').max(new Date().getFullYear() + 1, 'Year cannot be in the future.'),
   featured: z.boolean(),
@@ -76,6 +77,16 @@ export function ProjectForm({ project }: ProjectFormProps) {
     });
     router.push('/admin/projects');
   };
+  
+  const handleImageUpload = () => {
+    const url = window.prompt('Please paste the image URL here:');
+    if (url) {
+      // A simple URL validation could be added here
+      form.setValue('imageUrl', url, { shouldValidate: true });
+    }
+  };
+  
+  const imageUrl = form.watch('imageUrl');
 
   return (
     <Form {...form}>
@@ -231,25 +242,6 @@ export function ProjectForm({ project }: ProjectFormProps) {
                                 </FormItem>
                             )}
                          />
-                         <FormField
-                            control={form.control}
-                            name="imageUrl"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Main Image</FormLabel>
-                                    <FormControl>
-                                        <div className="relative">
-                                            <Input placeholder="Paste image URL here..." {...field} className="pl-10" />
-                                            <FileUp className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                        </div>
-                                    </FormControl>
-                                    <FormDescription>
-                                        For now, paste a URL. Upload functionality will be added later.
-                                    </FormDescription>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
                         <FormField
                             control={form.control}
                             name="featured"
@@ -267,6 +259,39 @@ export function ProjectForm({ project }: ProjectFormProps) {
                                         onCheckedChange={field.onChange}
                                     />
                                 </FormControl>
+                                </FormItem>
+                            )}
+                        />
+                    </CardContent>
+                 </Card>
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Main Image</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <FormField
+                            control={form.control}
+                            name="imageUrl"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormControl>
+                                        <div className='flex flex-col items-center justify-center space-y-4'>
+                                            {imageUrl ? (
+                                                <div className='relative w-full aspect-video rounded-md overflow-hidden border'>
+                                                    <Image src={imageUrl} alt="Project preview" fill className='object-cover' />
+                                                </div>
+                                            ) : (
+                                                <div className='w-full aspect-video rounded-md border-2 border-dashed flex items-center justify-center'>
+                                                    <p className='text-muted-foreground'>No image provided</p>
+                                                </div>
+                                            )}
+                                            <Button type="button" variant="outline" onClick={handleImageUpload} className='w-full'>
+                                                <UploadCloud className="mr-2" />
+                                                {imageUrl ? 'Change Image' : 'Upload Image'}
+                                            </Button>
+                                        </div>
+                                    </FormControl>
+                                    <FormMessage />
                                 </FormItem>
                             )}
                         />
