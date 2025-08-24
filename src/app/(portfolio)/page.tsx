@@ -3,14 +3,10 @@
 import { motion } from 'framer-motion';
 import { projects } from '@/lib/data';
 import { ArrowDown } from 'lucide-react';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-
-const HeroBlob = dynamic(() => import('./_components/hero-blob').then(m => m.HeroBlob), {
-    ssr: false,
-});
+import { HeroBlob } from './_components/hero-blob';
 
 const sentence = {
     hidden: { opacity: 0 },
