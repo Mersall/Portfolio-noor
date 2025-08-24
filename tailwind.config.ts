@@ -10,9 +10,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['"Satoshi"', 'sans-serif'],
-        headline: ['"Clash Display"', 'sans-serif'],
-        code: ['monospace'],
+        body: ['var(--font-inter)', 'sans-serif'],
+        headline: ['"neue-haas-grotesk-display"', 'sans-serif'],
       },
       colors: {
         background: 'hsl(var(--background))',

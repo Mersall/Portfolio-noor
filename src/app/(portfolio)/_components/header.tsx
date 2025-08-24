@@ -1,20 +1,14 @@
 'use client';
 
 import Link from "next/link";
+import { useState, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const Logo = () => (
-    <Link href="/" className="flex items-center gap-2">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-primary">
-            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M2 17L12 22L22 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M2 12L12 17L22 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-        <span className="font-headline text-lg font-semibold">Artfolio</span>
+    <Link href="/" className="font-headline text-xl font-medium">
+        Artfolio
     </Link>
 )
 
@@ -25,50 +19,70 @@ const navLinks = [
     { href: '/contact', label: 'Contact' },
 ];
 
-const NavLink = ({ href, label }: { href: string, label: string }) => {
-    const pathname = usePathname();
-    const isActive = pathname === href;
+const MenuLink = ({ href, label, onClick }: { href: string, label: string, onClick: () => void }) => {
     return (
-        <Link href={href} className={cn("text-muted-foreground hover:text-primary transition-colors", isActive && "text-primary font-semibold")}>
-            {label}
-        </Link>
+        <motion.div
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1, transition: { delay: 0.3, ease: 'easeOut' } }}
+            className="overflow-hidden"
+        >
+            <Link href={href} onClick={onClick} className="text-5xl md:text-7xl font-headline font-medium hover-underline-animation">
+                {label}
+            </Link>
+        </motion.div>
     );
 };
 
+const FullscreenMenu = ({ onClose }: { onClose: () => void }) => {
+    return (
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: 0.3, ease: 'easeOut' } }}
+            exit={{ opacity: 0, transition: { duration: 0.3, ease: 'easeIn' } }}
+            className="fixed inset-0 bg-background z-40 p-4 md:p-8 flex flex-col justify-center"
+        >
+            <nav className="flex flex-col items-start gap-4">
+                {navLinks.map(link => <MenuLink key={link.href} {...link} onClick={onClose} />)}
+            </nav>
+        </motion.div>
+    );
+}
+
 export function Header() {
-  return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-8">
-        <Logo />
+    const [menuOpen, setMenuOpen] = useState(false);
+    const pathname = usePathname();
 
-        <nav className="hidden md:flex items-center gap-6">
-          {navLinks.map(link => <NavLink key={link.href} {...link} />)}
-        </nav>
+    useEffect(() => {
+        if (menuOpen) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'auto';
+        }
+        return () => {
+            document.body.style.overflow = 'auto';
+        };
+    }, [menuOpen]);
 
-        <div className="md:hidden">
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <Menu />
-                <span className="sr-only">Toggle menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right">
-              <div className="flex flex-col gap-6 p-6">
-                <Logo />
-                <nav className="flex flex-col gap-4 mt-4">
-                    {navLinks.map(link => <NavLink key={link.href} {...link} />)}
-                </nav>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
-         <div className="hidden md:block">
-            <Button asChild>
-                <Link href="/admin">Admin</Link>
-            </Button>
-        </div>
-      </div>
-    </header>
-  );
+    useEffect(() => {
+        setMenuOpen(false);
+    }, [pathname]);
+
+
+    const toggleMenu = () => setMenuOpen(prev => !prev);
+
+    return (
+        <>
+            <header className="sticky top-0 z-50 py-6">
+                <div className="container mx-auto flex items-center justify-between px-4 md:px-8">
+                    <Logo />
+                    <button onClick={toggleMenu} className="font-medium hover-underline-animation">
+                        Menu
+                    </button>
+                </div>
+            </header>
+            <AnimatePresence>
+                {menuOpen && <FullscreenMenu onClose={() => setMenuOpen(false)} />}
+            </AnimatePresence>
+        </>
+    );
 }
