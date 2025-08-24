@@ -28,7 +28,7 @@ function Blob() {
     const { clock } = state;
     if (meshRef.current) {
       const time = clock.getElapsedTime();
-      const positions = mesh_current.geometry.attributes.position as any;
+      const positions = meshRef.current.geometry.attributes.position as any;
       const originalPositions = meshRef.current.geometry.userData.originalPositions;
 
       for (let i = 0; i < positions.count; i++) {
