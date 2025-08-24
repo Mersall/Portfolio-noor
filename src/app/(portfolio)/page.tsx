@@ -18,7 +18,7 @@ export default function Home() {
         <section className="relative flex flex-col justify-center items-center text-center min-h-[80vh]">
             <HeroBlob />
             <div className='relative z-10 flex flex-col items-center justify-center min-h-[60vh] text-center'>
-                <h1 className="text-4xl md:text-6xl font-headline font-medium tracking-tight max-w-3xl mx-auto">
+                <h1 className="text-xl md:text-2xl font-body font-normal tracking-tight max-w-3xl mx-auto text-muted-foreground">
                     Welcome, I design and code digital experiences with craft and care.
                 </h1>
                 <p className="flex items-center justify-center gap-2 mt-auto text-muted-foreground">
