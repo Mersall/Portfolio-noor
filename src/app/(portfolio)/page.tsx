@@ -15,7 +15,7 @@ const HeroBlob = dynamic(() => import('./_components/hero-blob').then(m => m.Her
 export default function Home() {
   return (
     <div className="space-y-16 md:space-y-24 relative">
-        <section className="relative flex flex-col justify-center items-center text-center min-h-[40vh] md:min-h-[50vh]">
+        <section className="relative flex flex-col justify-center items-center text-center min-h-[80vh]">
             <HeroBlob />
             <div className='relative z-10'>
                 <h1 className="text-2xl md:text-3xl font-medium tracking-tight">

@@ -3,7 +3,6 @@
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useRef, useMemo } from 'react';
 import { Mesh, ShaderMaterial, IcosahedronGeometry, Vector3 } from 'three';
-import { Icosahedron } from '@react-three/drei';
 
 const vertexShader = `
   varying vec3 vNormal;
@@ -34,7 +33,7 @@ function Blob() {
       for (let i = 0; i < positions.count; i++) {
         const p = new Vector3().fromBufferAttribute(originalPositions, i);
         
-        const noise = 0.4 * Math.sin(p.x * 2.5 + time * 0.8) + 0.3 * Math.sin(p.y * 3.2 + time * 0.9) + 0.2 * Math.sin(p.z * 4.1 + time * 0.7);
+        const noise = 0.4 * Math.sin(p.length() + time * 0.8);
 
         p.addScaledVector(p.clone().normalize(), noise);
 
