@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from "next/link";
@@ -14,7 +15,7 @@ const Logo = () => (
 
 const navLinks = [
     { href: '/about', label: 'Profile' },
-    { href: '/projects', label: 'Projects' },
+    { href: '/#featured-projects', label: 'Projects' },
     { href: '/contact', label: 'Contact' },
 ];
 

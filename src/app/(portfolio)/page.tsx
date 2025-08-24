@@ -1,3 +1,4 @@
+
 'use client';
 import { motion } from 'framer-motion';
 import { projects } from '@/lib/data';
@@ -31,7 +32,7 @@ export default function Home() {
         <section id="featured-projects">
             <h2 className="font-headline text-base font-medium text-muted-foreground mb-8 sr-only">Featured Projects</h2>
             <div className="flex flex-col gap-16 md:gap-24">
-                {projects.filter(p => p.featured).map((project, idx) => (
+                {projects.map((project, idx) => (
                      <Link href={`/projects/${project.slug}`} key={project.slug}>
                         <motion.div
                             initial={{ opacity: 0, y: 30 }}
