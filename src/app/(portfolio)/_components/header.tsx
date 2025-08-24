@@ -38,16 +38,13 @@ const FullscreenMenu = ({ onClose }: { onClose: () => void }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, transition: { duration: 0.3, ease: 'easeOut' } }}
             exit={{ opacity: 0, transition: { duration: 0.3, ease: 'easeIn' } }}
-            className="fixed inset-0 bg-background z-40 p-4 md:p-8 flex flex-col"
+            className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 p-4 md:p-8 flex flex-col"
         >
             <header className="flex items-center justify-between text-foreground">
                 <Logo />
-                <button onClick={onClose} className="font-medium hover-underline-animation">
-                    Close
-                </button>
             </header>
-            <div className="flex-grow flex flex-col justify-center">
-                <nav className="flex flex-col items-start gap-4">
+            <div className="flex-grow flex flex-col justify-center items-center">
+                <nav className="flex flex-col items-center gap-4">
                     {navLinks.map(link => <MenuLink key={link.href} {...link} onClick={onClose} />)}
                 </nav>
             </div>
