@@ -49,17 +49,17 @@ export default function Home() {
                                     data-ai-hint="project hero image"
                                 />
                                 <div className="absolute inset-0 bg-black/20"></div>
-                                <h3 className="absolute inset-0 flex items-center justify-center text-5xl md:text-7xl font-headline text-white font-medium">
+                                <h3 className="absolute inset-0 flex items-center justify-center text-6xl md:text-8xl font-serif text-white font-medium">
                                     {project.title}
                                 </h3>
-                                <div className="absolute top-4 left-4 text-white font-mono text-lg md:text-xl font-medium [writing-mode:vertical-lr]">
+                                <div className="absolute top-4 left-4 text-white font-mono text-lg md:text-xl font-medium [writing-mode:vertical-lr] mix-blend-difference">
                                     0{idx + 1}
                                 </div>
                             </div>
                             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-4">
                                 <div>
-                                    <p className="text-muted-foreground">{project.tags.join(' / ')}</p>
-                                    <p className="text-foreground/80 md:text-lg">{project.role}</p>
+                                    <p className="text-muted-foreground text-sm">{project.tags.join(' / ')}</p>
+                                    <p className="text-foreground/80">{project.role}</p>
                                 </div>
                                 <Button variant="outline" className="shrink-0 md:ml-auto">View Project <ArrowUpRight className="ml-2" /></Button>
                             </div>

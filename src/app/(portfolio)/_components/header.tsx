@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 const Logo = () => (
     <Link href="/" className="font-medium">
-        James Finch * Digital Product Design
+        James Finch Studio
     </Link>
 )
 
