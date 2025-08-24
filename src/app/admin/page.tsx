@@ -26,17 +26,6 @@ export default function AdminDashboard() {
             <p className="text-xs text-muted-foreground">No new messages from your contact form.</p>
           </CardContent>
         </Card>
-        <Card className="bg-primary/5 border-primary/20">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-primary">Content Tip</CardTitle>
-            <Lightbulb className="h-4 w-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-foreground">
-              When creating a new project, use the AI tool to generate compelling descriptions and summaries.
-            </p>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );
