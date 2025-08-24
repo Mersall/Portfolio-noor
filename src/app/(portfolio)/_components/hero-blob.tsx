@@ -16,31 +16,25 @@ const vertexShader = `
 const fragmentShader = `
   varying vec3 vNormal;
   void main() {
-    float intensity = pow(0.7 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.0);
-    gl_FragColor = vec4(vec3(1.0), 1.0) * intensity;
+    float intensity = pow(0.5 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.0);
+    gl_FragColor = vec4(vec3(0.15), 1.0) + vec4(vec3(0.1), 1.0) * intensity;
   }
 `;
 
 function Blob() {
   const meshRef = useRef<Mesh<IcosahedronGeometry, ShaderMaterial>>(null);
-  const uniforms = useMemo(() => ({
-    u_time: { value: 0 },
-    u_intensity: { value: 0.3 },
-  }), []);
-
+  
   useFrame((state) => {
     const { clock } = state;
     if (meshRef.current) {
-      meshRef.current.material.uniforms.u_time.value = 0.4 * clock.getElapsedTime();
-      
       const time = clock.getElapsedTime();
-      const positions = meshRef.current.geometry.attributes.position as any;
+      const positions = mesh_current.geometry.attributes.position as any;
       const originalPositions = meshRef.current.geometry.userData.originalPositions;
 
       for (let i = 0; i < positions.count; i++) {
         const p = new Vector3().fromBufferAttribute(originalPositions, i);
         
-        const noise = 0.4 * Math.sin(p.x * 2 + time * 1.5) + 0.5 * Math.sin(p.y * 3 + time * 1.2) + 0.2 * Math.sin(p.z * 4 + time * 1.1);
+        const noise = 0.4 * Math.sin(p.x * 2.5 + time * 0.8) + 0.3 * Math.sin(p.y * 3.2 + time * 0.9) + 0.2 * Math.sin(p.z * 4.1 + time * 0.7);
 
         p.addScaledVector(p.clone().normalize(), noise);
 
@@ -62,7 +56,6 @@ function Blob() {
       <shaderMaterial
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
-        uniforms={uniforms}
         wireframe={false}
       />
     </mesh>
