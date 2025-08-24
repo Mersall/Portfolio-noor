@@ -56,12 +56,12 @@ export default function Home() {
                                     0{idx + 1}
                                 </div>
                             </div>
-                            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-4">
+                            <div className="flex flex-row justify-between items-center gap-4">
                                 <div>
                                     <p className="text-muted-foreground text-sm">{project.tags.join(' / ')}</p>
                                     <p className="text-foreground/80">{project.role}</p>
                                 </div>
-                                <Button variant="outline" className="shrink-0 md:ml-auto">View Project <ArrowUpRight className="ml-2" /></Button>
+                                <Button variant="outline" className="shrink-0">View Project <ArrowUpRight className="ml-2" /></Button>
                             </div>
                         </motion.div>
                     </Link>
