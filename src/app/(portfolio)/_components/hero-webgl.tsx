@@ -79,7 +79,7 @@ export function HeroWebGL() {
         window.addEventListener('mousemove', handleMouseMove);
         resizeCanvas();
 
-        gl.clearColor(0.0, 0.0, 0.0, 1.0);
+        gl.clearColor(0.07, 0.07, 0.07, 1.0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
         const SphereGeometry = (pointsNumber: number) => {
@@ -147,7 +147,7 @@ export function HeroWebGL() {
             gl.uniformMatrix4fv(uniformLocations.viewMatrix, false, viewMatrix);
             gl.uniformMatrix4fv(uniformLocations.projectionMatrix, false, projectionMatrix);
             gl.uniform1f(uniformLocations.time, time);
-            gl.uniform2f(uniformLocations.mousePos, mousePos[0], mousePos[1]);
+            gl.uniform2f(uniformLocations.mousePos[0], mousePos[1]);
             
             gl.drawArrays(gl.POINTS, 0, vertexData.length / 3);
 
