@@ -67,13 +67,13 @@ export default function Home() {
 
   return (
     <div className="space-y-16 md:space-y-24 relative">
-        <section className="relative grid grid-cols-1 md:grid-cols-2 items-center justify-items-center gap-8 min-h-[calc(100vh-10rem)]">
-            <div className='relative z-10 flex flex-col items-start text-left md:justify-self-start'>
+        <section className="relative flex flex-col md:flex-row items-center justify-center gap-8 min-h-[calc(100vh-10rem)] -mx-4 md:-mx-8">
+            <div className='relative z-10 flex flex-col items-start text-left p-4 md:p-8 md:w-1/2'>
                 <motion.h1 
                     variants={sentence}
                     initial="hidden"
                     animate="visible"
-                    className="text-4xl md:text-5xl font-serif font-medium tracking-tight max-w-3xl"
+                    className="text-4xl sm:text-5xl md:text-6xl font-serif font-medium tracking-tight text-white md:text-foreground"
                 >
                     {heroText.split(" ").map((word, index) => (
                         <motion.span key={word + "-" + index} variants={letter} className="inline-block mr-[0.25em]">
@@ -82,22 +82,25 @@ export default function Home() {
                     ))}
                 </motion.h1>
             </div>
-             <div className="relative w-[40vmax] aspect-[2/3] flex items-center justify-center overflow-hidden">
-                 <Image 
-                    src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop"
-                    alt="Abstract mountain landscape"
-                    width={600}
-                    height={900}
-                    className="h-full w-full object-cover"
-                    priority
-                    data-ai-hint="abstract landscape"
-                />
-                <div 
-                    className="absolute inset-0 bg-no-repeat bg-cover bg-center animate-blob-rotate z-10 mix-blend-lighten"
-                    style={{ 
-                        backgroundImage: `url('https://i.postimg.cc/2ymkN9N4/blob-haikei-2.png')`,
-                    }}
-                />
+             <div className="absolute inset-0 md:relative md:w-1/2 h-full">
+                 <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+                    <Image 
+                        src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop"
+                        alt="Abstract mountain landscape"
+                        width={600}
+                        height={900}
+                        className="h-full w-full object-cover"
+                        priority
+                        data-ai-hint="abstract landscape"
+                    />
+                    <div className="absolute inset-0 bg-black/30 md:hidden" />
+                    <div 
+                        className="absolute inset-0 bg-no-repeat bg-cover bg-center animate-blob-rotate z-10 mix-blend-lighten"
+                        style={{ 
+                            backgroundImage: `url('https://i.postimg.cc/2ymkN9N4/blob-haikei-2.png')`,
+                        }}
+                    />
+                </div>
             </div>
         </section>
 
