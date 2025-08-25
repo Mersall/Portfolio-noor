@@ -68,9 +68,9 @@ export default function Home() {
 
   return (
     <div className="space-y-16 md:space-y-24 relative -mt-16 md:-mt-24">
-         <section className="relative flex flex-col items-center justify-center min-h-screen text-center p-4 -m-4">
+         <section className="relative flex flex-col items-start justify-end min-h-screen text-left p-4 md:p-8">
             <HeroWebGL />
-            <div className='relative z-20 flex flex-col items-center text-center p-4 md:p-8 max-w-4xl'>
+            <div className='relative z-10 w-full max-w-4xl'>
                 <motion.h1 
                     variants={sentence}
                     initial="hidden"
@@ -86,7 +86,7 @@ export default function Home() {
             </div>
              <motion.a 
                 href="#featured-projects"
-                className="absolute bottom-8 z-20 text-white"
+                className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 text-white"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0, transition: { delay: 1.5, duration: 0.5 } }}
              >
