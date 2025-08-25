@@ -1,6 +1,6 @@
 
 import { db } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp, query, orderBy, getDocs, FirestoreError } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, query, orderBy, getDocs, FirestoreError, doc, updateDoc } from 'firebase/firestore';
 
 export interface ContactMessage {
   id?: string;
@@ -37,5 +37,15 @@ export async function getMessages(): Promise<ContactMessage[]> {
         }
         console.error("Error fetching messages: ", error);
         throw new Error("Could not fetch messages from Firestore.");
+    }
+}
+
+export async function markMessageAsRead(messageId: string): Promise<void> {
+    try {
+        const messageDocRef = doc(db, 'messages', messageId);
+        await updateDoc(messageDocRef, { read: true });
+    } catch (error) {
+        console.error("Error marking message as read: ", error);
+        throw new Error("Could not update the message in Firestore.");
     }
 }

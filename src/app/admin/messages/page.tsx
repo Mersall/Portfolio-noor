@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { getMessages, ContactMessage } from '@/lib/store/messages';
+import { getMessages, ContactMessage, markMessageAsRead } from '@/lib/store/messages';
 import { formatDistanceToNow } from 'date-fns';
 
 export default function AdminMessagesPage() {
@@ -40,7 +40,7 @@ export default function AdminMessagesPage() {
             setLoading(true);
             setError(null);
             const fetchedMessages = await getMessages();
-            setMessages(fetchedMessages);
+            setMessages(fetchedMessages.sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis()));
         } catch (err: any) {
             console.error("Failed to fetch messages", err);
             setError(err.message || "Could not load messages.");
@@ -52,6 +52,19 @@ export default function AdminMessagesPage() {
     useEffect(() => {
         fetchMessages();
     }, [fetchMessages]);
+
+    const handleSelectMessage = async (message: ContactMessage) => {
+        setSelectedMessage(message);
+        if (!message.read && message.id) {
+            try {
+                await markMessageAsRead(message.id);
+                setMessages(prev => prev.map(m => m.id === message.id ? {...m, read: true} : m));
+            } catch (error) {
+                console.error("Failed to mark message as read", error);
+                // Optionally show a toast error
+            }
+        }
+    };
 
 
     const renderContent = () => {
@@ -98,7 +111,7 @@ export default function AdminMessagesPage() {
                 </TableHeader>
                 <TableBody>
                     {messages.map((message) => (
-                        <TableRow key={message.id} onClick={() => setSelectedMessage(message)} className="cursor-pointer">
+                        <TableRow key={message.id} onClick={() => handleSelectMessage(message)} className="cursor-pointer">
                             <TableCell>
                                 {message.read ? <MailOpen className="text-muted-foreground"/> : <Mail className="text-primary"/>}
                             </TableCell>
@@ -122,7 +135,7 @@ export default function AdminMessagesPage() {
             <Card>
                 <CardHeader>
                     <CardTitle>Inbox</CardTitle>
-                    <CardDescription>You have {messages.length} messages.</CardDescription>
+                    <CardDescription>You have {messages.length} total messages. {messages.filter(m => !m.read).length} are unread.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     {renderContent()}
