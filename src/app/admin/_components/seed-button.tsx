@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { createProject } from '@/lib/store/projects';
+import { createProject } from '@/lib/store/projects.client';
 import { Loader2, Database } from 'lucide-react';
 import type { Project } from '@/lib/data';
 

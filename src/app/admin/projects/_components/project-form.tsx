@@ -11,7 +11,7 @@ import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDes
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Project } from '@/lib/data';
-import { createProject, updateProject } from '@/lib/store/projects';
+import { createProject, updateProject } from '@/lib/store/projects.client';
 import { Trash2, UploadCloud, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Switch } from '@/components/ui/switch';

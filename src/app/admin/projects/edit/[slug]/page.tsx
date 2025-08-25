@@ -2,7 +2,7 @@
 'use client';
 
 import { ProjectForm } from '../../_components/project-form';
-import { getProject } from '@/lib/store/projects';
+import { getProject } from '@/lib/store/projects.server';
 import { notFound } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { Project } from '@/lib/data';
