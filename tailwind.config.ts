@@ -87,10 +87,53 @@ export default {
             height: '0',
           },
         },
+        "blob-spin": {
+          "0%": { transform: "rotate(0deg)" },
+          "100%": { transform: "rotate(360deg)" },
+        },
+        "blob-shape-1": {
+            "0%, 100%": {
+                "border-radius": "42% 58% 70% 30% / 45% 45% 55% 55%",
+                transform: "translate(0px, 0px) rotate(0deg) scale(1)",
+            },
+            "34%": {
+                "border-radius": "70% 30% 46% 54% / 30% 29% 71% 70%",
+                transform: "translate(50px, 100px) rotate(720deg) scale(1.1)",
+            },
+            "50%": {
+                "border-radius": "40% 60% 60% 40% / 70% 50% 50% 30%",
+                transform: "translate(-100px, -20px) rotate(0deg) scale(1)",
+            },
+            "67%": {
+                "border-radius": "50% 50% 34% 66% / 56% 68% 32% 44%",
+                transform: "translate(-50px, 50px) rotate(360deg) scale(1)",
+            },
+        },
+        "blob-shape-2": {
+            "0%, 100%": {
+                "border-radius": "42% 58% 70% 30% / 45% 45% 55% 55%",
+                transform: "translate(0px, 0px) rotate(0deg) scale(1.2)",
+            },
+            "38%": {
+                "border-radius": "30% 70% 70% 30% / 50% 50% 50% 50%",
+                transform: "translate(100px, 50px) rotate(720deg) scale(1)",
+            },
+            "50%": {
+                "border-radius": "60% 40% 30% 70% / 40% 60% 40% 60%",
+                transform: "translate(-50px, -80px) rotate(0deg) scale(0.9)",
+            },
+            "71%": {
+                "border-radius": "57% 43% 43% 57% / 43% 57% 57% 43%",
+                transform: "translate(50px, 100px) rotate(360deg) scale(1.2)",
+            },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'blob-spin': 'blob-spin 15s linear infinite',
+        'blob-shape-1': 'blob-shape-1 12s ease-in-out infinite',
+        'blob-shape-2': 'blob-shape-2 18s ease-in-out infinite alternate',
       },
     },
   },
