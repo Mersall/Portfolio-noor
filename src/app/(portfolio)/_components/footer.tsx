@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Linkedin } from "lucide-react";
@@ -38,7 +39,8 @@ export function Footer({ settings }: { settings: SiteSettings | null }) {
     return (
         <footer className="py-16">
             <div className="container mx-auto px-4 md:px-8">
-                <div className="flex flex-col md:flex-row justify-end items-center gap-8 border-t pt-8">
+                <div className="flex flex-col md:flex-row justify-between items-center gap-8 border-t pt-8">
+                    <p className="text-muted-foreground text-sm">&copy; {new Date().getFullYear()} Artfolio Interactive. All Rights Reserved.</p>
                     <div className="flex items-center gap-2">
                         {linkedinUrl && (
                              <Button variant="ghost" size="icon" asChild>
