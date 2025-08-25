@@ -1,34 +1,13 @@
-
-'use client';
-
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Download, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { getSettings, SiteSettings } from "@/lib/store/settings";
+import { Download } from "lucide-react";
+import { getSettings } from "@/lib/store/settings";
 import ReactMarkdown from "react-markdown";
 
-export default function AboutPage() {
-    const [settings, setSettings] = useState<SiteSettings | null>(null);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        getSettings().then(s => {
-            setSettings(s);
-            setLoading(false);
-        });
-    }, []);
-
+export default async function AboutPage() {
+    const settings = await getSettings();
     const aboutText = settings?.aboutMeText || "Hello! I'm an artist and designer with a passion for creating intuitive, beautiful, and functional user experiences...";
-
-    if (loading) {
-        return (
-            <div className="flex justify-center items-center h-64">
-                <Loader2 className="h-8 w-8 animate-spin" />
-            </div>
-        )
-    }
     
     return (
         <div className="container mx-auto px-4 md:px-8">

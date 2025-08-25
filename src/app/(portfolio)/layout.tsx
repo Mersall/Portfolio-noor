@@ -1,13 +1,13 @@
 import { Header } from "./_components/header";
 import { Footer } from "./_components/footer";
-import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { getSettings } from "@/lib/store/settings";
 
-export default function PortfolioLayout({
+export default async function PortfolioLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const settings = await getSettings();
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
@@ -15,7 +15,7 @@ export default function PortfolioLayout({
       <main className="flex-grow py-16 md:py-24">
         {children}
       </main>
-      <Footer />
+      <Footer settings={settings} />
     </div>
   );
 }

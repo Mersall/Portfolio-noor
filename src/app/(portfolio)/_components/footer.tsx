@@ -1,11 +1,7 @@
-
-'use client';
-
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Linkedin } from "lucide-react";
-import { getSettings, SiteSettings } from "@/lib/store/settings";
-import { useEffect, useState } from "react";
+import type { SiteSettings } from "@/lib/store/settings";
 
 const MailIcon = () => (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -14,13 +10,7 @@ const MailIcon = () => (
     </svg>
 )
 
-export function Footer() {
-    const [settings, setSettings] = useState<SiteSettings | null>(null);
-
-    useEffect(() => {
-        getSettings().then(setSettings);
-    }, []);
-
+export function Footer({ settings }: { settings: SiteSettings | null }) {
     const linkedinUrl = settings?.linkedinUrl || '#';
     const email = settings?.email || 'hello@artfolio.com';
 
