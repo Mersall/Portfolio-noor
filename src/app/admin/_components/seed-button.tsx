@@ -57,7 +57,7 @@ const sampleProjects: Omit<Project, 'slug' | 'imageUrl'>[] = [
 ];
 
 const projectImages = [
-    'https://images.unsplash.com/photo-1554224155-1696413565d3?q=80&w=1200&auto=format&fit=crop', // Fintech
+    'https://images.unsplash.com/photo-1559526324-c1f275fbfa32?q=80&w=1200&auto=format&fit=crop', // Fintech
     'https://images.unsplash.com/photo-1506929562872-bb421503c74e?q=80&w=1200&auto=format&fit=crop', // Travel
     'https://images.unsplash.com/photo-1556742502-ec7c0e9f34b1?q=80&w=1200&auto=format&fit=crop', // SaaS
     'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1200&auto=format&fit=crop', // Biotech
