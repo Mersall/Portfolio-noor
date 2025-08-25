@@ -90,7 +90,6 @@ export default {
         "blob-shape": {
             "0%": {
                 "border-radius": "45% 55% 62% 38% / 56% 47% 53% 44%",
-                transform: "translate(-50%, -50%) rotate(0deg)",
             },
             "25%": {
                 "border-radius": "65% 35% 42% 58% / 46% 62% 38% 54%",
@@ -103,7 +102,6 @@ export default {
             },
             "100%": {
                 "border-radius": "45% 55% 62% 38% / 56% 47% 53% 44%",
-                transform: "translate(-50%, -50%) rotate(360deg)",
             },
         },
       },

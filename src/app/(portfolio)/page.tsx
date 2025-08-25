@@ -67,7 +67,7 @@ export default function Home() {
 
   return (
     <div className="space-y-16 md:space-y-24 relative -mt-16 md:-mt-24">
-         <section className="relative flex flex-col items-center justify-center min-h-screen text-center">
+         <section className="relative flex flex-col items-center justify-center min-h-screen text-center p-4">
             <div className="absolute inset-0">
                 <Image 
                     src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop"
@@ -78,13 +78,7 @@ export default function Home() {
                     data-ai-hint="abstract landscape"
                 />
                 <div className="absolute inset-0 bg-black/30" />
-                <div 
-                    className="absolute inset-0 bg-no-repeat bg-cover bg-center animate-blob-rotate z-10 mix-blend-lighten"
-                    style={{ 
-                        backgroundImage: `url('https://i.postimg.cc/2ymkN9N4/blob-haikei-2.png')`,
-                        transform: 'scale(1.5)',
-                    }}
-                />
+                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[40vmax] h-[40vmax] bg-primary/20 animate-blob-shape z-10 mix-blend-lighten" />
             </div>
             <div className='relative z-20 flex flex-col items-center text-center p-4 md:p-8 max-w-4xl'>
                 <motion.h1 
