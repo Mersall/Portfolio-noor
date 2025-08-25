@@ -89,7 +89,7 @@ export default function Home() {
                         alt="Abstract mountain landscape"
                         width={600}
                         height={900}
-                        className="h-[60%] w-auto aspect-[1/1] object-cover"
+                        className="h-full w-full object-cover"
                         priority
                         data-ai-hint="abstract landscape"
                     />
@@ -97,7 +97,6 @@ export default function Home() {
                         className="absolute inset-0 bg-no-repeat bg-cover bg-center animate-blob-rotate z-10 mix-blend-lighten"
                         style={{ 
                             backgroundImage: `url('https://i.postimg.cc/2ymkN9N4/blob-haikei-2.png')`,
-                            transform: 'scale(1.4)'
                         }}
                     />
                  </div>
