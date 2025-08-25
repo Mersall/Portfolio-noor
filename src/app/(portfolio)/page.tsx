@@ -56,7 +56,7 @@ export default function Home() {
     fetchData();
   }, []);
 
-  const heroText = settings?.heroHeadline || "Welcome, I design and code digital experiences with craft and care. Selected works below ↓";
+  const heroText = settings?.heroHeadline || "Welcome, I design and code digital experiences with craft and care. Selected works below";
 
   if (loading && !settings) {
       return (
