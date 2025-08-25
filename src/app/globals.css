@@ -109,28 +109,3 @@ h1,h2,h3,h4,h5,h6 {
     font-family: var(--font-headline), sans-serif;
     font-weight: 500;
 }
-
-
-@layer utilities {
-    @keyframes blob-shape {
-      0% {
-        border-radius: 45% 55% 62% 38% / 56% 47% 53% 44%;
-      }
-      25% {
-        border-radius: 65% 35% 42% 58% / 46% 62% 38% 54%;
-      }
-      50% {
-        border-radius: 33% 67% 58% 42% / 53% 30% 70% 47%;
-      }
-      75% {
-        border-radius: 55% 45% 33% 67% / 57% 53% 47% 43%;
-      }
-      100% {
-        border-radius: 45% 55% 62% 38% / 56% 47% 53% 44%;
-      }
-    }
-
-    .animate-blob-shape {
-        animation: blob-shape 20s linear infinite;
-    }
-}

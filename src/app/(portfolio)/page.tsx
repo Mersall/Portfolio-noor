@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { getProjects } from '@/lib/store/projects';
 import { getSettings, SiteSettings } from '@/lib/store/settings';
 import { Loader2 } from 'lucide-react';
+import { HeroWebGL } from './_components/hero-webgl';
 
 
 const sentence = {
@@ -57,7 +58,7 @@ export default function Home() {
 
   const heroText = settings?.heroHeadline || "Welcome, I design and code digital experiences with craft and care. Selected works below ↓";
 
-  if (loading) {
+  if (loading && !settings) {
       return (
         <div className="flex flex-col justify-center items-center min-h-[calc(100vh-10rem)]">
             <Loader2 className="h-16 w-16 animate-spin" />
@@ -67,19 +68,8 @@ export default function Home() {
 
   return (
     <div className="space-y-16 md:space-y-24 relative -mt-16 md:-mt-24">
-         <section className="relative flex flex-col items-center justify-center min-h-screen text-center p-4">
-            <div className="absolute inset-0">
-                <Image 
-                    src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop"
-                    alt="Abstract mountain landscape"
-                    fill
-                    className="h-full w-full object-cover"
-                    priority
-                    data-ai-hint="abstract landscape"
-                />
-                <div className="absolute inset-0 bg-black/30" />
-                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[40vmax] h-[40vmax] bg-primary/20 animate-blob-shape z-10 mix-blend-lighten" />
-            </div>
+         <section className="relative flex flex-col items-center justify-center min-h-screen text-center p-4 -m-4">
+            <HeroWebGL />
             <div className='relative z-20 flex flex-col items-center text-center p-4 md:p-8 max-w-4xl'>
                 <motion.h1 
                     variants={sentence}

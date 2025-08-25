@@ -87,28 +87,10 @@ export default {
             height: '0',
           },
         },
-        "blob-shape": {
-            "0%": {
-                "border-radius": "45% 55% 62% 38% / 56% 47% 53% 44%",
-            },
-            "25%": {
-                "border-radius": "65% 35% 42% 58% / 46% 62% 38% 54%",
-            },
-            "50%": {
-                "border-radius": "33% 67% 58% 42% / 53% 30% 70% 47%",
-            },
-            "75%": {
-                "border-radius": "55% 45% 33% 67% / 57% 53% 47% 43%",
-            },
-            "100%": {
-                "border-radius": "45% 55% 62% 38% / 56% 47% 53% 44%",
-            },
-        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
-        'blob-shape': 'blob-shape 20s linear infinite',
       },
     },
   },
