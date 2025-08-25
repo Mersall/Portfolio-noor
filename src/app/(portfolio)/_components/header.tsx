@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const Logo = () => (
-    <Link href="/" className="font-medium text-sm">
+    <Link href="/" className="font-medium">
         James Finch * Digital Product Design
     </Link>
 )
@@ -107,7 +107,7 @@ export function Header() {
                     <Logo />
                     <button onClick={toggleMenu} className="font-medium flex items-center gap-2">
                         {menuOpen ? 'Close' : 'Menu'}
-                        <div className="relative w-3 h-3 rounded-full bg-white overflow-hidden">
+                        <div className="relative w-4 h-4 rounded-full bg-white overflow-hidden">
                             <motion.div
                                 className="absolute inset-0 bg-black"
                                 style={{ x }}
