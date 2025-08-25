@@ -68,7 +68,10 @@ export default function Home() {
 
   return (
     <div className="space-y-16 md:space-y-24 relative -mt-16 md:-mt-24">
-         <section className="relative flex flex-col items-start justify-end min-h-screen text-left p-4 md:p-8">
+         <section 
+            className="relative flex flex-col items-start justify-end text-left p-4 md:p-8"
+            style={{ height: 'calc(100vh - 6rem)'}}
+        >
             <HeroWebGL />
             <div className='relative z-10 w-full max-w-4xl'>
                 <motion.h1 
