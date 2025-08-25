@@ -2,6 +2,7 @@
 import { db, storage } from '@/lib/firebase';
 import { doc, getDoc, setDoc, FirestoreError } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { v4 as uuidv4 } from 'uuid';
 
 export type SiteSettings = {
   heroHeadline: string;
@@ -46,13 +47,16 @@ export async function saveSettings(settings: SiteSettingsFormData): Promise<void
     const { aboutMeImageFile, resumeFile, ...settingsData } = settings;
 
     if (aboutMeImageFile) {
-        const storageRef = ref(storage, 'settings/aboutMeImage');
+        const fileExtension = aboutMeImageFile.name.split('.').pop();
+        const uniqueImageName = `aboutMeImage-${uuidv4()}.${fileExtension}`;
+        const storageRef = ref(storage, `settings/${uniqueImageName}`);
         const snapshot = await uploadBytes(storageRef, aboutMeImageFile);
         settingsData.aboutMeImageUrl = await getDownloadURL(snapshot.ref);
     }
 
     if (resumeFile) {
-        const storageRef = ref(storage, 'settings/resume.pdf');
+        const uniqueResumeName = `resume-${uuidv4()}.pdf`;
+        const storageRef = ref(storage, `settings/${uniqueResumeName}`);
         const snapshot = await uploadBytes(storageRef, resumeFile);
         settingsData.resumeUrl = await getDownloadURL(snapshot.ref);
     }
