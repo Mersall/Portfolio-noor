@@ -9,8 +9,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Mail, Linkedin, ArrowRight } from 'lucide-react';
+import { Mail, Linkedin, ArrowRight, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { submitContactForm } from '@/lib/store/messages';
+import { useState } from 'react';
 
 const contactSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -20,6 +22,7 @@ const contactSchema = z.object({
 
 export default function ContactPage() {
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof contactSchema>>({
     resolver: zodResolver(contactSchema),
@@ -30,13 +33,24 @@ export default function ContactPage() {
     },
   });
 
-  const onSubmit = (data: z.infer<typeof contactSchema>) => {
-    console.log(data);
-    toast({
-      title: "Message Sent!",
-      description: "Thanks for reaching out. I'll get back to you soon.",
-    });
-    form.reset();
+  const onSubmit = async (data: z.infer<typeof contactSchema>) => {
+    setIsSubmitting(true);
+    try {
+      await submitContactForm(data);
+      toast({
+        title: "Message Sent!",
+        description: "Thanks for reaching out. I'll get back to you soon.",
+      });
+      form.reset();
+    } catch (error) {
+       toast({
+        title: "Error",
+        description: "Could not send your message. Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+        setIsSubmitting(false);
+    }
   };
 
   return (
@@ -108,8 +122,9 @@ export default function ContactPage() {
                         </FormItem>
                     )}
                     />
-                    <Button type="submit" size="lg" className="w-full rounded-full bg-foreground text-background hover:bg-foreground/80">
-                        Send Message <ArrowRight className="ml-2" />
+                    <Button type="submit" size="lg" className="w-full rounded-full bg-foreground text-background hover:bg-foreground/80" disabled={isSubmitting}>
+                        {isSubmitting ? <Loader2 className="animate-spin" /> : 'Send Message'}
+                        {!isSubmitting && <ArrowRight className="ml-2" />}
                     </Button>
                 </form>
             </Form>

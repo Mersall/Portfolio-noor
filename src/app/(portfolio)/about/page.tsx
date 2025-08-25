@@ -8,13 +8,15 @@ import ReactMarkdown from "react-markdown";
 export default async function AboutPage() {
     const settings = await getSettings();
     const aboutText = settings?.aboutMeText || "Hello! I'm an artist and designer with a passion for creating intuitive, beautiful, and functional user experiences...";
-    
+    const resumeUrl = settings?.resumeUrl || '#';
+    const aboutMeImageUrl = settings?.aboutMeImageUrl || 'https://placehold.co/400x400.png';
+
     return (
         <div className="container mx-auto px-4 md:px-8">
             <div className="grid md:grid-cols-3 gap-8 md:gap-16 items-start">
                 <div className="md:col-span-1">
                     <div className="aspect-square relative rounded-lg overflow-hidden">
-                        <Image src="https://placehold.co/400x400.png" alt="Artist Portrait" fill className="object-cover" data-ai-hint="artist portrait" />
+                        <Image src={aboutMeImageUrl} alt="Artist Portrait" fill className="object-cover" data-ai-hint="artist portrait" />
                     </div>
                 </div>
                 <div className="md:col-span-2 space-y-8">
@@ -22,8 +24,8 @@ export default async function AboutPage() {
                     <div className="prose prose-lg dark:prose-invert max-w-none">
                         <ReactMarkdown>{aboutText}</ReactMarkdown>
                     </div>
-                    <Button asChild size="lg" className="rounded-full bg-foreground text-background hover:bg-foreground/80">
-                        <Link href="#">
+                    <Button asChild size="lg" className="rounded-full bg-foreground text-background hover:bg-foreground/80" disabled={!resumeUrl || resumeUrl === '#'}>
+                        <Link href={resumeUrl} target="_blank" rel="noopener noreferrer">
                             <Download className="mr-2" />
                             Download My Resume
                         </Link>

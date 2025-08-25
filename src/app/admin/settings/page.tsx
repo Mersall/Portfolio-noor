@@ -10,18 +10,26 @@ import { Textarea } from '@/components/ui/textarea';
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { cn } from '@/lib/utils';
-import { Check, Loader2, AlertCircle } from 'lucide-react';
+import { Check, Loader2, AlertCircle, UploadCloud } from 'lucide-react';
 import { getSettings, saveSettings, SiteSettings } from '@/lib/store/settings';
 import { Alert, AlertTitle, AlertDescription as AlertDescriptionComponent } from '@/components/ui/alert';
+import Image from 'next/image';
 
 const settingsSchema = z.object({
   heroHeadline: z.string().min(1, 'Headline is required.'),
   aboutMeText: z.string().min(1, 'About Me text is required.'),
   linkedinUrl: z.string().url().or(z.literal('')),
+  instagramUrl: z.string().url().or(z.literal('')),
+  behanceUrl: z.string().url().or(z.literal('')),
   email: z.string().email().or(z.literal('')),
   
+  aboutMeImageUrl: z.string().optional(),
+  aboutMeImageFile: z.instanceof(File).optional(),
+  resumeUrl: z.string().optional(),
+  resumeFile: z.instanceof(File).optional(),
+
   colorPrimary: z.string().regex(/^hsl\(\d{1,3}, \d{1,3}%, \d{1,3}%\)$/, { message: 'Must be a valid HSL color string' }),
   colorBackground: z.string().regex(/^hsl\((\d{1,3}(?:\.\d+)?|\d+), (\d{1,3}(?:\.\d+)?)%, (\d{1,3}(?:\.\d+)?)%\)$/, { message: 'Must be a valid HSL color string' }),
   colorAccent: z.string().regex(/^hsl\((\d{1,3}(?:\.\d+)?|\d+), (\d{1,3}(?:\.\d+)?)%, (\d{1,3}(?:\.\d+)?)%\)$/, { message: 'Must be a valid HSL color string' }),
@@ -67,6 +75,11 @@ export default function SettingsPage() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
+    const [resumeFileName, setResumeFileName] = useState<string | null>(null);
+
+    const imageInputRef = useRef<HTMLInputElement>(null);
+    const resumeInputRef = useRef<HTMLInputElement>(null);
 
     const form = useForm<SettingsFormValues>({
         resolver: zodResolver(settingsSchema),
@@ -79,16 +92,26 @@ export default function SettingsPage() {
             let settings = await getSettings();
             if (!settings) {
                 settings = {
-                    heroHeadline: "Welcome, I design and code digital experiences with craft and care. Selected works below ↓",
+                    heroHeadline: "Welcome, I design and code digital experiences with craft and care. Selected works below",
                     aboutMeText: "Hello! I'm an artist and designer with a passion for creating intuitive, beautiful, and functional user experiences...",
                     linkedinUrl: 'https://linkedin.com',
+                    instagramUrl: '',
+                    behanceUrl: '',
                     email: 'hello@artfolio.com',
+                    aboutMeImageUrl: '',
+                    resumeUrl: '',
                     colorPrimary: getHslFromCss('--primary'),
                     colorBackground: getHslFromCss('--background'),
                     colorAccent: getHslFromCss('--accent'),
                };
             }
             form.reset(settings);
+            if (settings.aboutMeImageUrl) {
+                setImagePreview(settings.aboutMeImageUrl);
+            }
+            if (settings.resumeUrl) {
+                setResumeFileName("Current Resume");
+            }
         } catch (err: any) {
             console.error("Failed to load settings", err);
             setError(err.message || "Could not load settings.");
@@ -114,7 +137,16 @@ export default function SettingsPage() {
             title: "Settings Saved",
             description: "Your site-wide settings have been updated."
         });
-        form.reset(data); // to reset isDirty state
+        
+        // Optimistically update the previews after saving
+        if (data.resumeFile) {
+           setResumeFileName(data.resumeFile.name);
+        }
+
+        form.reset(data, { keepValues: true }); // reset dirty state but keep values
+        if (data.aboutMeImageUrl) setImagePreview(data.aboutMeImageUrl);
+
+
     } catch (error) {
         console.error("Failed to save settings", error);
         toast({ title: "Error", description: "Could not save settings.", variant: "destructive" });
@@ -128,6 +160,26 @@ export default function SettingsPage() {
       form.setValue('colorBackground', palette.background, { shouldDirty: true });
       form.setValue('colorAccent', palette.accent, { shouldDirty: true });
   }
+  
+  const handleImageFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      form.setValue('aboutMeImageFile', file, { shouldValidate: true, shouldDirty: true });
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+  
+   const handleResumeFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      form.setValue('resumeFile', file, { shouldValidate: true, shouldDirty: true });
+      setResumeFileName(file.name);
+    }
+  };
 
   const currentBackground = form.watch('colorBackground');
 
@@ -215,7 +267,33 @@ export default function SettingsPage() {
                                 <FormItem>
                                     <FormLabel>LinkedIn URL</FormLabel>
                                     <FormControl>
-                                        <Input {...field} />
+                                        <Input {...field} placeholder="https://linkedin.com/in/..." />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="instagramUrl"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Instagram URL</FormLabel>
+                                    <FormControl>
+                                        <Input {...field} placeholder="https://instagram.com/..." />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="behanceUrl"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Behance URL</FormLabel>
+                                    <FormControl>
+                                        <Input {...field} placeholder="https://behance.net/..." />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -236,6 +314,50 @@ export default function SettingsPage() {
                         />
                     </CardContent>
                 </Card>
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Media Assets</CardTitle>
+                        <CardDescription>Upload your portrait and resume.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        <FormItem>
+                            <FormLabel>About Me Image</FormLabel>
+                             <FormControl>
+                                <div className='flex flex-col items-center justify-center space-y-4'>
+                                    <input type="file" accept="image/*" ref={imageInputRef} onChange={handleImageFileChange} className="hidden" />
+                                    {imagePreview ? (
+                                        <div className='relative w-full aspect-video rounded-md overflow-hidden border'>
+                                            <Image src={imagePreview} alt="Project preview" fill className='object-cover' data-ai-hint="artist portrait" />
+                                        </div>
+                                    ) : (
+                                        <div className='w-full aspect-video rounded-md border-2 border-dashed flex items-center justify-center'>
+                                            <p className='text-muted-foreground'>No image provided</p>
+                                        </div>
+                                    )}
+                                    <Button type="button" variant="outline" onClick={() => imageInputRef.current?.click()} className='w-full' disabled={isSubmitting}>
+                                        <UploadCloud className="mr-2" />
+                                        {imagePreview ? 'Change Image' : 'Upload Image'}
+                                    </Button>
+                                </div>
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                         <FormItem>
+                            <FormLabel>Resume (PDF)</FormLabel>
+                             <FormControl>
+                                 <div className="flex flex-col gap-2">
+                                    <input type="file" accept=".pdf" ref={resumeInputRef} onChange={handleResumeFileChange} className="hidden" />
+                                    <Button type="button" variant="outline" onClick={() => resumeInputRef.current?.click()} className='w-full' disabled={isSubmitting}>
+                                        <UploadCloud className="mr-2" />
+                                        {resumeFileName ? 'Change Resume' : 'Upload Resume'}
+                                    </Button>
+                                    {resumeFileName && <p className="text-sm text-muted-foreground text-center">Current: {resumeFileName}</p>}
+                                 </div>
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    </CardContent>
+                 </Card>
             </div>
              <div className="lg:col-span-1 space-y-8">
                 <Card>

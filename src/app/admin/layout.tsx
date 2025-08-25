@@ -69,13 +69,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                             <Link href="/admin/projects"><Briefcase /><span>Projects</span></Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton asChild tooltip="Messages" isActive={pathname.startsWith('/admin/messages')}>
+                            <Link href="/admin/messages"><MessageSquare /><span>Messages</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
                      <SidebarMenuItem>
                         <SidebarMenuButton asChild tooltip="Settings" isActive={pathname === '/admin/settings'}>
                             <Link href="/admin/settings"><Settings /><span>Settings</span></Link>
                         </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton tooltip="Messages" disabled><MessageSquare /><span>Messages</span></SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarContent>

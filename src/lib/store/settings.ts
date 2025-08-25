@@ -1,15 +1,27 @@
 
-import { db } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
 import { doc, getDoc, setDoc, FirestoreError } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 export type SiteSettings = {
   heroHeadline: string;
   aboutMeText: string;
   linkedinUrl: string;
+  instagramUrl?: string;
+  behanceUrl?: string;
   email: string;
+  
+  aboutMeImageUrl?: string;
+  resumeUrl?: string;
+
   colorPrimary: string;
   colorBackground: string;
   colorAccent: string;
+}
+
+export type SiteSettingsFormData = SiteSettings & {
+    aboutMeImageFile?: File;
+    resumeFile?: File;
 }
 
 const settingsDocRef = doc(db, 'settings', 'site');
@@ -30,6 +42,20 @@ export async function getSettings(): Promise<SiteSettings | null> {
     }
 }
 
-export async function saveSettings(settings: SiteSettings): Promise<void> {
-    await setDoc(settingsDocRef, settings);
+export async function saveSettings(settings: SiteSettingsFormData): Promise<void> {
+    const { aboutMeImageFile, resumeFile, ...settingsData } = settings;
+
+    if (aboutMeImageFile) {
+        const storageRef = ref(storage, 'settings/aboutMeImage');
+        const snapshot = await uploadBytes(storageRef, aboutMeImageFile);
+        settingsData.aboutMeImageUrl = await getDownloadURL(snapshot.ref);
+    }
+
+    if (resumeFile) {
+        const storageRef = ref(storage, 'settings/resume.pdf');
+        const snapshot = await uploadBytes(storageRef, resumeFile);
+        settingsData.resumeUrl = await getDownloadURL(snapshot.ref);
+    }
+    
+    await setDoc(settingsDocRef, settingsData);
 }
