@@ -7,7 +7,8 @@ import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage
 import type { Project } from '@/lib/data';
 import { v4 as uuidv4 } from 'uuid';
 
-type ProjectFormData = Omit<Project, 'coverImageUrl' | 'additionalImageUrls'> & {
+type ProjectFormData = Omit<Project, 'slug' | 'coverImageUrl' | 'additionalImageUrls'> & {
+    slug: string;
     coverImageUrl?: string;
     coverImageFile?: File;
     additionalImageUrls?: string[];
@@ -39,12 +40,14 @@ export async function createProject(projectData: ProjectFormData) {
     
     const projectDocRef = doc(db, 'projects', slug);
 
-    await setDoc(projectDocRef, {
+    const finalProjectData: Omit<Project, 'slug'> & { slug: string } = {
         ...rest,
         slug,
         coverImageUrl,
         additionalImageUrls,
-    });
+    };
+
+    await setDoc(projectDocRef, finalProjectData);
 
     return slug;
 }
@@ -79,7 +82,7 @@ export async function updateProject(slug: string, projectData: Partial<ProjectFo
     if (additionalImageFiles && additionalImageFiles.length > 0) {
         const uploadPromises = additionalImageFiles.map(file => uploadFile(file, slug));
         const newUrls = await Promise.all(uploadPromises);
-        finalAdditionalUrls.push(...newUrls);
+        finalAdditionalUrls = [...finalAdditionalUrls, ...newUrls];
     }
     dataToUpdate.additionalImageUrls = finalAdditionalUrls;
     
@@ -87,7 +90,13 @@ export async function updateProject(slug: string, projectData: Partial<ProjectFo
     const oldUrls = oldData?.additionalImageUrls || [];
     const removedUrls = oldUrls.filter(url => !finalAdditionalUrls.includes(url));
     if (removedUrls.length > 0) {
-        const deletePromises = removedUrls.map(url => deleteObject(ref(storage, url)).catch(err => console.warn(`Failed to delete removed image ${url}`, err)));
+        const deletePromises = removedUrls.map(url => {
+            return deleteObject(ref(storage, url)).catch(err => {
+                 if (err.code !== 'storage/object-not-found') {
+                    console.warn(`Failed to delete removed image ${url}`, err)
+                 }
+            });
+        });
         await Promise.all(deletePromises);
     }
 
@@ -124,6 +133,7 @@ export async function deleteProject(slug: string) {
         });
     }
 
-    await Promise.all(deletePromises);
+    // Wait for all storage deletions to settle before deleting the database record
+    await Promise.allSettled(deletePromises);
     await deleteDoc(docRef);
 }
