@@ -42,7 +42,12 @@ export default function AdminMessagesPage() {
             setLoading(true);
             setError(null);
             const fetchedMessages = await getMessages();
-            setMessages(fetchedMessages.sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis()));
+            const sortedMessages = fetchedMessages.sort((a, b) => {
+                const dateA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
+                const dateB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+                return dateB - dateA;
+            });
+            setMessages(sortedMessages);
         } catch (err: any) {
             console.error("Failed to fetch messages", err);
             setError(err.message || "Could not load messages.");
@@ -72,11 +77,10 @@ export default function AdminMessagesPage() {
             try {
                 await updateMessageReadStatus(selectedMessage.id, false);
                 setMessages(prev => prev.map(m => m.id === selectedMessage.id ? {...m, read: false} : m));
+                setSelectedMessage(null); // Close dialog after action
                 toast({ title: "Message marked as unread." });
             } catch (error) {
                  toast({ title: "Error", description: "Could not mark as unread.", variant: "destructive" });
-            } finally {
-                setSelectedMessage(null);
             }
         }
     }
@@ -154,7 +158,7 @@ export default function AdminMessagesPage() {
                             <TableCell className="font-medium">{message.name}</TableCell>
                             <TableCell className="text-muted-foreground truncate max-w-sm">{message.message}</TableCell>
                             <TableCell>
-                                {message.createdAt?.toDate && formatDistanceToNow(message.createdAt.toDate(), { addSuffix: true })}
+                                {message.createdAt?.toDate ? formatDistanceToNow(message.createdAt.toDate(), { addSuffix: true }) : 'Just now'}
                             </TableCell>
                         </TableRow>
                     ))}
@@ -184,11 +188,11 @@ export default function AdminMessagesPage() {
                         <AlertDialogTitle>Message from {selectedMessage?.name}</AlertDialogTitle>
                         <AlertDialogDescription className="text-xs text-muted-foreground pt-2">
                              <p>Email: <a href={`mailto:${selectedMessage?.email}`} className="text-primary hover:underline">{selectedMessage?.email}</a></p>
-                             <p>Received: {selectedMessage?.createdAt?.toDate && formatDistanceToNow(selectedMessage.createdAt.toDate(), { addSuffix: true })}</p>
+                             <p>Received: {selectedMessage?.createdAt?.toDate ? formatDistanceToNow(selectedMessage.createdAt.toDate(), { addSuffix: true }) : 'Just now'}</p>
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <div className="prose prose-sm dark:prose-invert max-h-[50vh] overflow-y-auto">
-                        {selectedMessage?.message}
+                    <div className="prose prose-sm dark:prose-invert max-h-[50vh] overflow-y-auto p-1">
+                        <p>{selectedMessage?.message}</p>
                     </div>
                     <AlertDialogFooter>
                         <Button variant="destructive" onClick={handleDeleteClick}><Trash2 className="mr-2"/> Delete</Button>
@@ -215,4 +219,3 @@ export default function AdminMessagesPage() {
         </div>
     );
 }
-
