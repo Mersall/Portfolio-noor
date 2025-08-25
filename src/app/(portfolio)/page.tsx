@@ -67,13 +67,31 @@ export default function Home() {
 
   return (
     <div className="space-y-16 md:space-y-24 relative">
-        <section className="relative flex flex-col md:flex-row items-center justify-center gap-8 min-h-[calc(100vh-10rem)] -mx-4 md:-mx-8">
-            <div className='relative z-10 flex flex-col items-start text-left p-4 md:p-8 md:w-1/2'>
+         <section className="relative flex flex-col items-center justify-center min-h-[calc(100vh-88px)] -mt-24 text-center">
+            <div className="absolute inset-0">
+                <Image 
+                    src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop"
+                    alt="Abstract mountain landscape"
+                    fill
+                    className="h-full w-full object-cover"
+                    priority
+                    data-ai-hint="abstract landscape"
+                />
+                <div className="absolute inset-0 bg-black/30" />
+                <div 
+                    className="absolute inset-0 bg-no-repeat bg-cover bg-center animate-blob-rotate z-10 mix-blend-lighten"
+                    style={{ 
+                        backgroundImage: `url('https://i.postimg.cc/2ymkN9N4/blob-haikei-2.png')`,
+                        transform: 'scale(1.5)',
+                    }}
+                />
+            </div>
+            <div className='relative z-20 flex flex-col items-center text-center p-4 md:p-8 max-w-4xl'>
                 <motion.h1 
                     variants={sentence}
                     initial="hidden"
                     animate="visible"
-                    className="text-4xl sm:text-5xl md:text-6xl font-serif font-medium tracking-tight text-white md:text-foreground"
+                    className="text-4xl sm:text-5xl md:text-6xl font-serif font-medium tracking-tight text-white"
                 >
                     {heroText.split(" ").map((word, index) => (
                         <motion.span key={word + "-" + index} variants={letter} className="inline-block mr-[0.25em]">
@@ -82,26 +100,14 @@ export default function Home() {
                     ))}
                 </motion.h1>
             </div>
-             <div className="absolute inset-0 md:relative md:w-1/2 h-full">
-                 <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
-                    <Image 
-                        src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop"
-                        alt="Abstract mountain landscape"
-                        width={600}
-                        height={900}
-                        className="h-full w-full object-cover"
-                        priority
-                        data-ai-hint="abstract landscape"
-                    />
-                    <div className="absolute inset-0 bg-black/30 md:hidden" />
-                    <div 
-                        className="absolute inset-0 bg-no-repeat bg-cover bg-center animate-blob-rotate z-10 mix-blend-lighten"
-                        style={{ 
-                            backgroundImage: `url('https://i.postimg.cc/2ymkN9N4/blob-haikei-2.png')`,
-                        }}
-                    />
-                </div>
-            </div>
+             <motion.a 
+                href="#featured-projects"
+                className="absolute bottom-8 z-20 text-white"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0, transition: { delay: 1.5, duration: 0.5 } }}
+             >
+                <ArrowDown className="w-6 h-6 animate-bounce" />
+            </motion.a>
         </section>
 
 
