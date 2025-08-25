@@ -5,7 +5,8 @@ export type Project = {
     role: string;
     summary: string;
     description: string;
-    imageUrl: string;
+    coverImageUrl: string;
+    additionalImageUrls: string[];
     tags: string[];
     year: number;
     featured: boolean;

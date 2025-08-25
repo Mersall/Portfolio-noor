@@ -1,21 +1,40 @@
 
-
 'use client';
 
 import { db, storage } from '@/lib/firebase';
 import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where, getDoc, FirestoreError, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import type { Project } from '@/lib/data';
+import { v4 as uuidv4 } from 'uuid';
+
+type ProjectFormData = Omit<Project, 'coverImageUrl' | 'additionalImageUrls'> & {
+    coverImageUrl?: string;
+    coverImageFile?: File;
+    additionalImageUrls?: string[];
+    additionalImageFiles?: File[];
+};
+
+
+// Helper to upload a single file and return its URL
+const uploadFile = async (file: File, slug: string): Promise<string> => {
+    const fileRef = ref(storage, `projects/${slug}/${uuidv4()}-${file.name}`);
+    const snapshot = await uploadBytes(fileRef, file);
+    return await getDownloadURL(snapshot.ref);
+};
 
 // CREATE
-export async function createProject(projectData: Omit<Project, 'imageUrl'> & { imageFile?: File }) {
-    const { imageFile, slug, ...rest } = projectData;
-    let imageUrl = '';
+export async function createProject(projectData: ProjectFormData) {
+    const { coverImageFile, additionalImageFiles, slug, ...rest } = projectData;
 
-    if (imageFile) {
-        const storageRef = ref(storage, `projects/${slug}/${imageFile.name}`);
-        const snapshot = await uploadBytes(storageRef, imageFile);
-        imageUrl = await getDownloadURL(snapshot.ref);
+    let coverImageUrl = '';
+    if (coverImageFile) {
+        coverImageUrl = await uploadFile(coverImageFile, slug);
+    }
+
+    const additionalImageUrls: string[] = [];
+    if (additionalImageFiles && additionalImageFiles.length > 0) {
+        const uploadPromises = additionalImageFiles.map(file => uploadFile(file, slug));
+        additionalImageUrls.push(...await Promise.all(uploadPromises));
     }
     
     const projectDocRef = doc(db, 'projects', slug);
@@ -23,42 +42,55 @@ export async function createProject(projectData: Omit<Project, 'imageUrl'> & { i
     await setDoc(projectDocRef, {
         ...rest,
         slug,
-        imageUrl,
+        coverImageUrl,
+        additionalImageUrls,
     });
 
     return slug;
 }
 
 // UPDATE
-export async function updateProject(slug: string, projectData: Partial<Project> & { imageFile?: File }) {
+export async function updateProject(slug: string, projectData: Partial<ProjectFormData>) {
     const docRef = doc(db, 'projects', slug);
-    const { imageFile, ...rest } = projectData;
+    const { coverImageFile, additionalImageFiles, ...rest } = projectData;
 
     const dataToUpdate: { [key: string]: any } = { ...rest };
 
-    if (imageFile) {
-        // First, get the old project data to find the old image URL
-        const oldDocSnap = await getDoc(docRef);
-        if (oldDocSnap.exists()) {
-            const oldData = oldDocSnap.data() as Project;
-            // If there's an old image, delete it after the new one is uploaded.
-            if (oldData.imageUrl) {
-                 try {
-                    const oldImageRef = ref(storage, oldData.imageUrl);
-                    await deleteObject(oldImageRef);
-                 } catch(error: any) {
-                     if (error.code !== 'storage/object-not-found') {
-                        console.warn("Could not delete old image, continuing update.", error);
-                    }
-                 }
+    const oldDocSnap = await getDoc(docRef);
+    const oldData = oldDocSnap.exists() ? oldDocSnap.data() as Project : null;
+
+    // Handle Cover Image Update
+    if (coverImageFile) {
+        dataToUpdate.coverImageUrl = await uploadFile(coverImageFile, slug);
+        // Delete old cover image if it exists and is different
+        if (oldData?.coverImageUrl && oldData.coverImageUrl !== dataToUpdate.coverImageUrl) {
+            try {
+                await deleteObject(ref(storage, oldData.coverImageUrl));
+            } catch (error: any) {
+                 if (error.code !== 'storage/object-not-found') {
+                    console.warn("Could not delete old cover image, continuing update.", error);
+                }
             }
         }
-        
-        // Now, upload the new image
-        const newStorageRef = ref(storage, `projects/${slug}/${imageFile.name}`);
-        const snapshot = await uploadBytes(newStorageRef, imageFile);
-        dataToUpdate.imageUrl = await getDownloadURL(snapshot.ref);
     }
+
+    // Handle Additional Images
+    let finalAdditionalUrls = projectData.additionalImageUrls || [];
+    if (additionalImageFiles && additionalImageFiles.length > 0) {
+        const uploadPromises = additionalImageFiles.map(file => uploadFile(file, slug));
+        const newUrls = await Promise.all(uploadPromises);
+        finalAdditionalUrls.push(...newUrls);
+    }
+    dataToUpdate.additionalImageUrls = finalAdditionalUrls;
+    
+    // Delete any images that were removed in the form
+    const oldUrls = oldData?.additionalImageUrls || [];
+    const removedUrls = oldUrls.filter(url => !finalAdditionalUrls.includes(url));
+    if (removedUrls.length > 0) {
+        const deletePromises = removedUrls.map(url => deleteObject(ref(storage, url)).catch(err => console.warn(`Failed to delete removed image ${url}`, err)));
+        await Promise.all(deletePromises);
+    }
+
 
     await updateDoc(docRef, dataToUpdate);
 }
@@ -74,19 +106,24 @@ export async function deleteProject(slug: string) {
     }
     
     const projectData = docSnap.data() as Project;
-    if (projectData.imageUrl) {
-        try {
-            const imageRef = ref(storage, projectData.imageUrl);
-            await deleteObject(imageRef);
-        } catch (error: any) {
-             if (error.code === 'storage/object-not-found') {
-                console.log("Image already deleted or never existed.");
-            } else {
-                console.error("Error deleting image from storage:", error);
-                // We don't re-throw because we want to proceed with deleting the DB entry
-            }
-        }
+    const deletePromises: Promise<any>[] = [];
+
+    // Delete cover image
+    if (projectData.coverImageUrl) {
+        deletePromises.push(deleteObject(ref(storage, projectData.coverImageUrl)).catch(err => {
+            if (err.code !== 'storage/object-not-found') console.error("Error deleting cover image", err);
+        }));
     }
 
+    // Delete additional images
+    if (projectData.additionalImageUrls && projectData.additionalImageUrls.length > 0) {
+        projectData.additionalImageUrls.forEach(url => {
+            deletePromises.push(deleteObject(ref(storage, url)).catch(err => {
+                 if (err.code !== 'storage/object-not-found') console.error("Error deleting additional image", err);
+            }));
+        });
+    }
+
+    await Promise.all(deletePromises);
     await deleteDoc(docRef);
 }

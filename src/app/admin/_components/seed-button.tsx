@@ -8,7 +8,7 @@ import { createProject } from '@/lib/store/projects.client';
 import { Loader2, Database } from 'lucide-react';
 import type { Project } from '@/lib/data';
 
-const sampleProjects: Omit<Project, 'slug' | 'imageUrl'>[] = [
+const sampleProjects: Omit<Project, 'slug' | 'coverImageUrl' | 'additionalImageUrls'>[] = [
     {
         title: "QuantumLeap",
         role: "Lead Product Designer",
@@ -57,7 +57,7 @@ const sampleProjects: Omit<Project, 'slug' | 'imageUrl'>[] = [
 ];
 
 const projectImages = [
-    'https://images.unsplash.com/photo-1579621970795-87f54f597ba7?q=80&w=1200&auto=format&fit=crop', // Fintech
+    'https://images.unsplash.com/photo-1629581678214-f31b21fed4fd?q=80&w=1200&auto=format&fit=crop', // Fintech
     'https://images.unsplash.com/photo-1506929562872-bb421503c74e?q=80&w=1200&auto=format&fit=crop', // Travel
     'https://images.unsplash.com/photo-1556742502-ec7c0e9f34b1?q=80&w=1200&auto=format&fit=crop', // SaaS
     'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1200&auto=format&fit=crop', // Biotech
@@ -86,9 +86,10 @@ export function SeedButton() {
                  const projectData = {
                     ...proj,
                     slug,
-                    imageUrl: projectImages[index],
+                    coverImageUrl: projectImages[index],
+                    additionalImageUrls: [],
                 };
-                return createProject(projectData as any); // Cast needed due to imageFile property which is absent
+                return createProject(projectData as any); // Cast needed due to file properties which are absent
             });
 
             await Promise.all(promises);

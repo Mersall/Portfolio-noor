@@ -131,7 +131,7 @@ export default function AdminProjectsPage() {
                     {projects.map((project) => (
                         <TableRow key={project.slug}>
                             <TableCell>
-                                <Image src={project.imageUrl || 'https://placehold.co/60x40.png'} alt={project.title} width={60} height={40} className="rounded-md object-cover" />
+                                <Image src={project.coverImageUrl || 'https://placehold.co/60x40.png'} alt={project.title} width={60} height={40} className="rounded-md object-cover" />
                             </TableCell>
                             <TableCell className="font-medium">{project.title}</TableCell>
                             <TableCell>{project.year}</TableCell>

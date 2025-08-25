@@ -13,11 +13,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { Project } from '@/lib/data';
 import { createProject, updateProject } from '@/lib/store/projects.client';
-import { Trash2, UploadCloud, Loader2 } from 'lucide-react';
+import { Trash2, UploadCloud, Loader2, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Switch } from '@/components/ui/switch';
 import Image from 'next/image';
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 
 const projectSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
@@ -25,8 +25,13 @@ const projectSchema = z.object({
   role: z.string().min(1, 'Role is required.'),
   summary: z.string().min(1, 'Summary is required.'),
   description: z.string().min(1, 'Description is required.'),
-  imageUrl: z.string().optional(),
-  imageFile: z.instanceof(File).optional(),
+  
+  coverImageUrl: z.string().optional(),
+  coverImageFile: z.instanceof(File).optional(),
+  
+  additionalImageUrls: z.array(z.string()).optional(),
+  additionalImageFiles: z.array(z.instanceof(File)).optional(),
+
   tags: z.array(z.object({ value: z.string().min(1, 'Tag cannot be empty.') })),
   year: z.coerce.number().min(1900, 'Year must be after 1900.').max(new Date().getFullYear() + 1, 'Year cannot be in the future.'),
   featured: z.boolean(),
@@ -42,21 +47,27 @@ export function ProjectForm({ project }: ProjectFormProps) {
   const { toast } = useToast();
   const router = useRouter();
   const isEditing = !!project;
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const coverFileInputRef = useRef<HTMLInputElement>(null);
+  const additionalFileInputRef = useRef<HTMLInputElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
-  const [imagePreview, setImagePreview] = useState<string | null>(project?.imageUrl || null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(project?.coverImageUrl || null);
+  const [additionalPreviews, setAdditionalPreviews] = useState<string[]>(project?.additionalImageUrls || []);
+  const [existingAdditionalImages, setExistingAdditionalImages] = useState<string[]>(project?.additionalImageUrls || []);
+
 
   const defaultValues = isEditing ? {
       ...project,
       tags: project.tags.map(tag => ({ value: tag })),
+      additionalImageUrls: project.additionalImageUrls || [],
   } : {
       title: '',
       slug: '',
       role: '',
       summary: '',
       description: '',
-      imageUrl: '',
+      coverImageUrl: '',
+      additionalImageUrls: [],
       tags: [{ value: '' }],
       year: new Date().getFullYear(),
       featured: false,
@@ -79,6 +90,7 @@ export function ProjectForm({ project }: ProjectFormProps) {
         const projectData = {
             ...data,
             tags: data.tags.map(t => t.value),
+            additionalImageUrls: existingAdditionalImages, // Pass existing URLs to be retained
         };
 
         if(isEditing && project?.slug) {
@@ -108,21 +120,51 @@ export function ProjectForm({ project }: ProjectFormProps) {
     }
   };
   
-  const handleImageUploadClick = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCoverFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      form.setValue('imageFile', file, { shouldValidate: true });
+      form.setValue('coverImageFile', file, { shouldValidate: true });
       const reader = new FileReader();
       reader.onloadend = () => {
-        setImagePreview(reader.result as string);
+        setCoverPreview(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
   };
+
+  const handleAdditionalFilesChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    if (files.length > 0) {
+        const currentFiles = form.getValues('additionalImageFiles') || [];
+        form.setValue('additionalImageFiles', [...currentFiles, ...files], { shouldValidate: true });
+
+        const newPreviews = files.map(file => URL.createObjectURL(file));
+        setAdditionalPreviews(prev => [...prev, ...newPreviews]);
+    }
+  }
+
+  const removeAdditionalImage = (index: number) => {
+    const newPreviews = [...additionalPreviews];
+    newPreviews.splice(index, 1);
+    setAdditionalPreviews(newPreviews);
+    
+    // Check if it's an existing image (URL) or a new file (blob)
+    if (index < existingAdditionalImages.length) {
+        const newExisting = [...existingAdditionalImages];
+        newExisting.splice(index, 1);
+        setExistingAdditionalImages(newExisting);
+    } else {
+        const newFiles = [...(form.getValues('additionalImageFiles') || [])];
+        newFiles.splice(index - existingAdditionalImages.length, 1);
+        form.setValue('additionalImageFiles', newFiles);
+    }
+  };
+
+  useEffect(() => {
+    setAdditionalPreviews(project?.additionalImageUrls || []);
+    setExistingAdditionalImages(project?.additionalImageUrls || []);
+}, [project]);
+
 
   return (
     <Form {...form}>
@@ -305,36 +347,55 @@ export function ProjectForm({ project }: ProjectFormProps) {
                  </Card>
                  <Card>
                     <CardHeader>
-                        <CardTitle>Main Image</CardTitle>
+                        <CardTitle>Cover Image</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <FormField
-                            control={form.control}
-                            name="imageUrl"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormControl>
-                                        <div className='flex flex-col items-center justify-center space-y-4'>
-                                            <input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
-                                            {imagePreview ? (
-                                                <div className='relative w-full aspect-video rounded-md overflow-hidden border'>
-                                                    <Image src={imagePreview} alt="Project preview" fill className='object-cover' />
-                                                </div>
-                                            ) : (
-                                                <div className='w-full aspect-video rounded-md border-2 border-dashed flex items-center justify-center'>
-                                                    <p className='text-muted-foreground'>No image provided</p>
-                                                </div>
-                                            )}
-                                            <Button type="button" variant="outline" onClick={handleImageUploadClick} className='w-full' disabled={isSubmitting}>
-                                                <UploadCloud className="mr-2" />
-                                                {imagePreview ? 'Change Image' : 'Upload Image'}
-                                            </Button>
-                                        </div>
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
+                        <div className='flex flex-col items-center justify-center space-y-4'>
+                            <input type="file" accept="image/*" ref={coverFileInputRef} onChange={handleCoverFileChange} className="hidden" />
+                            {coverPreview ? (
+                                <div className='relative w-full aspect-video rounded-md overflow-hidden border'>
+                                    <Image src={coverPreview} alt="Project cover preview" fill className='object-cover' />
+                                </div>
+                            ) : (
+                                <div className='w-full aspect-video rounded-md border-2 border-dashed flex items-center justify-center'>
+                                    <p className='text-muted-foreground'>No image provided</p>
+                                </div>
                             )}
-                        />
+                            <Button type="button" variant="outline" onClick={() => coverFileInputRef.current?.click()} className='w-full' disabled={isSubmitting}>
+                                <UploadCloud className="mr-2" />
+                                {coverPreview ? 'Change Cover' : 'Upload Cover'}
+                            </Button>
+                        </div>
+                    </CardContent>
+                 </Card>
+                  <Card>
+                    <CardHeader>
+                        <CardTitle>Additional Images</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="grid grid-cols-2 gap-2">
+                            {additionalPreviews.map((src, index) => (
+                                <div key={index} className="relative group">
+                                    <div className="aspect-square rounded-md overflow-hidden border">
+                                        <Image src={src} alt={`Additional image ${index + 1}`} fill className="object-cover" />
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        variant="destructive"
+                                        size="icon"
+                                        className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                                        onClick={() => removeAdditionalImage(index)}
+                                    >
+                                        <X className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            ))}
+                        </div>
+                        <input type="file" accept="image/*" ref={additionalFileInputRef} onChange={handleAdditionalFilesChange} className="hidden" multiple />
+                        <Button type="button" variant="outline" onClick={() => additionalFileInputRef.current?.click()} className='w-full' disabled={isSubmitting}>
+                            <UploadCloud className="mr-2" />
+                            Add Images
+                        </Button>
                     </CardContent>
                  </Card>
             </div>

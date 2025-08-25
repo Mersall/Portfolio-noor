@@ -115,7 +115,7 @@ export default function Home() {
                         >
                             <div className="relative aspect-video rounded-lg overflow-hidden mb-4">
                                 <Image 
-                                    src={project.imageUrl || 'https://placehold.co/1200x675.png'}
+                                    src={project.coverImageUrl || 'https://placehold.co/1200x675.png'}
                                     alt={project.title}
                                     fill
                                     className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500 ease-in-out"
