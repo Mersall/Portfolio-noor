@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -8,11 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Mail, Linkedin, ArrowRight, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { submitContactForm } from '@/lib/store/messages';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { getSettings, SiteSettings } from '@/lib/store/settings';
 
 const contactSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -23,6 +24,15 @@ const contactSchema = z.object({
 export default function ContactPage() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
+
+  useEffect(() => {
+    async function fetchSettings() {
+      const fetchedSettings = await getSettings();
+      setSettings(fetchedSettings);
+    }
+    fetchSettings();
+  }, []);
 
   const form = useForm<z.infer<typeof contactSchema>>({
     resolver: zodResolver(contactSchema),
@@ -53,6 +63,9 @@ export default function ContactPage() {
     }
   };
 
+  const contactEmail = settings?.email || 'hello@artfolio.com';
+  const linkedinUrl = settings?.linkedinUrl || '#';
+
   return (
     <div className="container mx-auto px-4 md:px-8">
         <div className="grid md:grid-cols-2 gap-16 items-start">
@@ -65,12 +78,14 @@ export default function ContactPage() {
                     </p>
                 </div>
                  <div className="space-y-4">
-                    <Button variant="ghost" className="text-lg w-full justify-start p-0 h-auto hover:bg-transparent hover:text-primary">
-                        <Mail className="mr-4" />
-                        hello@artfolio.com
+                    <Button variant="ghost" asChild className="text-lg w-full justify-start p-0 h-auto hover:bg-transparent hover:text-primary">
+                        <a href={`mailto:${contactEmail}`}>
+                            <Mail className="mr-4" />
+                            {contactEmail}
+                        </a>
                     </Button>
-                     <Button variant="ghost" asChild className="text-lg w-full justify-start p-0 h-auto hover:bg-transparent hover:text-primary">
-                        <Link href="#">
+                     <Button variant="ghost" asChild className="text-lg w-full justify-start p-0 h-auto hover:bg-transparent hover:text-primary" disabled={!linkedinUrl || linkedinUrl === '#'}>
+                        <Link href={linkedinUrl} target="_blank">
                             <Linkedin className="mr-4" />
                             Connect on LinkedIn
                         </Link>

@@ -7,7 +7,9 @@ import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import { getMessages, ContactMessage } from "@/lib/store/messages";
+import { Badge } from "@/components/ui/badge";
 
 const Logo = () => (
     <Link href="/" className="flex items-center gap-2">
@@ -24,6 +26,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     const router = useRouter();
     const pathname = usePathname();
     const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+    const [unreadMessages, setUnreadMessages] = useState(0);
+
+    const fetchMessages = useCallback(async () => {
+        const messages = await getMessages();
+        const unread = messages.filter(m => !m.read).length;
+        setUnreadMessages(unread);
+    }, []);
 
     useEffect(() => {
         // This is a client-side only check for the prototype.
@@ -31,8 +40,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         setIsAuthenticated(authStatus);
         if (!authStatus && pathname !== '/login') {
             router.push('/login');
+        } else if (authStatus) {
+            fetchMessages();
         }
-    }, [pathname, router]);
+    }, [pathname, router, fetchMessages]);
 
     const handleLogout = () => {
         localStorage.removeItem('authenticated');
@@ -71,7 +82,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     </SidebarMenuItem>
                     <SidebarMenuItem>
                         <SidebarMenuButton asChild tooltip="Messages" isActive={pathname.startsWith('/admin/messages')}>
-                            <Link href="/admin/messages"><MessageSquare /><span>Messages</span></Link>
+                             <Link href="/admin/messages">
+                                <MessageSquare />
+                                <span>Messages</span>
+                                {unreadMessages > 0 && (
+                                    <SidebarMenuBadge>{unreadMessages}</SidebarMenuBadge>
+                                )}
+                            </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                      <SidebarMenuItem>

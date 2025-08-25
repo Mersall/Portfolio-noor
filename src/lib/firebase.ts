@@ -11,7 +11,7 @@ const firebaseConfig = {
   "projectId": "artfolio-interactive",
   "appId": "1:879518153729:web:66689954c0fa181e4d9400",
   "storageBucket": "artfolio-interactive.firebasestorage.app",
-  "apiKey": "AIzaSyAducW5PjZtwa_KB4VvmIy16dktV2qmg50",
+  "apiKey": process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   "authDomain": "artfolio-interactive.firebaseapp.com",
   "measurementId": "",
   "messagingSenderId": "879518153729"
