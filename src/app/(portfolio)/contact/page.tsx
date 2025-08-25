@@ -9,6 +9,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Mail, Linkedin, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 
 const contactSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -38,14 +40,30 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto">
-        <Card>
-            <CardHeader>
-                <CardTitle className="text-3xl font-headline">Contact Me</CardTitle>
-                <CardDescription>Have a project in mind or just want to say hi? Fill out the form below.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Form {...form}>
+    <div className="container mx-auto px-4 md:px-8">
+        <div className="grid md:grid-cols-2 gap-16 items-start">
+            <div className="space-y-8">
+                <div className="space-y-4">
+                    <h1 className="text-4xl md:text-5xl font-headline font-bold">Let's Connect</h1>
+                    <p className="text-lg text-muted-foreground">
+                        Have a project in mind, a question, or just want to say hello? I'd love to hear from you.
+                        Fill out the form or reach out via email or social media.
+                    </p>
+                </div>
+                 <div className="space-y-4">
+                    <Button variant="ghost" className="text-lg w-full justify-start p-0 h-auto hover:bg-transparent hover:text-primary">
+                        <Mail className="mr-4" />
+                        hello@artfolio.com
+                    </Button>
+                     <Button variant="ghost" asChild className="text-lg w-full justify-start p-0 h-auto hover:bg-transparent hover:text-primary">
+                        <Link href="#">
+                            <Linkedin className="mr-4" />
+                            Connect on LinkedIn
+                        </Link>
+                    </Button>
+                </div>
+            </div>
+             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                     <FormField
                     control={form.control}
@@ -90,11 +108,12 @@ export default function ContactPage() {
                         </FormItem>
                     )}
                     />
-                    <Button type="submit" className="w-full" size="lg">Send Message</Button>
+                    <Button type="submit" size="lg" className="w-full rounded-full bg-foreground text-background hover:bg-foreground/80">
+                        Send Message <ArrowRight className="ml-2" />
+                    </Button>
                 </form>
-                </Form>
-            </CardContent>
-        </Card>
+            </Form>
+        </div>
     </div>
   );
 }

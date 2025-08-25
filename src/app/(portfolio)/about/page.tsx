@@ -31,23 +31,25 @@ export default function AboutPage() {
     }
     
     return (
-        <div className="grid md:grid-cols-3 gap-8 md:gap-16 items-start">
-            <div className="md:col-span-1">
-                <div className="aspect-square relative rounded-lg overflow-hidden border">
-                    <Image src="https://placehold.co/400x400.png" alt="Artist Portrait" fill className="object-cover" data-ai-hint="artist portrait" />
+        <div className="container mx-auto px-4 md:px-8">
+            <div className="grid md:grid-cols-3 gap-8 md:gap-16 items-start">
+                <div className="md:col-span-1">
+                    <div className="aspect-square relative rounded-lg overflow-hidden">
+                        <Image src="https://placehold.co/400x400.png" alt="Artist Portrait" fill className="object-cover" data-ai-hint="artist portrait" />
+                    </div>
                 </div>
-            </div>
-            <div className="md:col-span-2 space-y-6">
-                <h1 className="text-4xl font-headline font-bold">About Me</h1>
-                <div className="prose prose-lg dark:prose-invert max-w-none">
-                    <ReactMarkdown>{aboutText}</ReactMarkdown>
+                <div className="md:col-span-2 space-y-8">
+                    <h1 className="text-4xl md:text-5xl font-headline font-bold">About Me</h1>
+                    <div className="prose prose-lg dark:prose-invert max-w-none">
+                        <ReactMarkdown>{aboutText}</ReactMarkdown>
+                    </div>
+                    <Button asChild size="lg" className="rounded-full bg-foreground text-background hover:bg-foreground/80">
+                        <Link href="#">
+                            <Download className="mr-2" />
+                            Download My Resume
+                        </Link>
+                    </Button>
                 </div>
-                <Button asChild>
-                    <Link href="#">
-                        <Download className="mr-2" />
-                        Download My Resume
-                    </Link>
-                </Button>
             </div>
         </div>
     );
