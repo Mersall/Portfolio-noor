@@ -147,7 +147,7 @@ export function HeroWebGL() {
             gl.uniformMatrix4fv(uniformLocations.viewMatrix, false, viewMatrix);
             gl.uniformMatrix4fv(uniformLocations.projectionMatrix, false, projectionMatrix);
             gl.uniform1f(uniformLocations.time, time);
-            gl.uniform2f(uniformLocations.mousePos[0], mousePos[1]);
+            gl.uniform2f(uniformLocations.mousePos, mousePos[0], mousePos[1]);
             
             gl.drawArrays(gl.POINTS, 0, vertexData.length / 3);
 
