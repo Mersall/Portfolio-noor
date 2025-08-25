@@ -74,27 +74,29 @@ export default function Home() {
         >
             <HeroWebGL />
             <div className='relative z-10 w-full max-w-4xl'>
-                <motion.h1 
+                <motion.div 
+                    className="flex items-end gap-4"
                     variants={sentence}
                     initial="hidden"
                     animate="visible"
-                    className="text-4xl sm:text-5xl md:text-6xl font-serif font-medium tracking-tight text-white"
-                >
-                    {heroText.split(" ").map((word, index) => (
-                        <motion.span key={word + "-" + index} variants={letter} className="inline-block mr-[0.25em]">
-                            {word}
-                        </motion.span>
-                    ))}
-                </motion.h1>
+                    >
+                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-medium tracking-tight text-white">
+                        {heroText.split(" ").map((word, index) => (
+                            <motion.span key={word + "-" + index} variants={letter} className="inline-block mr-[0.25em]">
+                                {word}
+                            </motion.span>
+                        ))}
+                    </h1>
+                     <motion.a 
+                        href="#featured-projects"
+                        className="text-white shrink-0"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0, transition: { delay: 1.5, duration: 0.5 } }}
+                     >
+                        <ArrowDown className="w-8 h-8 md:w-12 md:h-12 animate-bounce" />
+                    </motion.a>
+                </motion.div>
             </div>
-             <motion.a 
-                href="#featured-projects"
-                className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 text-white"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0, transition: { delay: 1.5, duration: 0.5 } }}
-             >
-                <ArrowDown className="w-6 h-6 animate-bounce" />
-            </motion.a>
         </section>
 
 
