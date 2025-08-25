@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const Logo = () => (
-    <Link href="/" className="font-medium">
+    <Link href="/" className="font-medium text-sm">
         James Finch * Digital Product Design
     </Link>
 )
