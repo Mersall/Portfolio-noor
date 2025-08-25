@@ -6,11 +6,11 @@ import { ArrowDown } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { HeroBlob } from './_components/hero-blob';
 import { useEffect, useState } from 'react';
 import { getProjects } from '@/lib/store/projects';
 import { getSettings, SiteSettings } from '@/lib/store/settings';
 import { Loader2 } from 'lucide-react';
+import { BlobSVG } from './_components/blob-svg';
 
 const sentence = {
     hidden: { opacity: 0 },
@@ -67,8 +67,7 @@ export default function Home() {
 
   return (
     <div className="space-y-16 md:space-y-24 relative">
-        <section className="relative flex flex-col justify-center min-h-[calc(100vh-10rem)]">
-            <HeroBlob />
+        <section className="relative grid grid-cols-1 md:grid-cols-2 items-center gap-8 min-h-[calc(100vh-10rem)]">
             <div className='relative z-10 flex flex-col items-start text-left'>
                 <motion.h1 
                     variants={sentence}
@@ -82,6 +81,19 @@ export default function Home() {
                         </motion.span>
                     ))}
                 </motion.h1>
+            </div>
+            <div className="relative h-full w-full flex items-center justify-center">
+                 <BlobSVG />
+                 <div className="absolute w-[500px] h-[500px] blob-shape" style={{ clipPath: 'url(#blob-clip-path)'}}>
+                    <Image 
+                        src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop"
+                        alt="Abstract mountain landscape"
+                        fill
+                        className="object-cover"
+                        priority
+                        data-ai-hint="abstract landscape"
+                    />
+                 </div>
             </div>
         </section>
 

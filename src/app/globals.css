@@ -112,23 +112,38 @@ h1,h2,h3,h4,h5,h6 {
 
 
 @layer utilities {
-    @keyframes blob-shape {
+    .blob-shape {
+      animation: blob-spin 10s linear infinite;
+    }
+    #blob-path {
+      animation: blob-morph 10s ease-in-out infinite alternate;
+    }
+
+
+    @keyframes blob-spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes blob-morph {
       0% {
-        border-radius: 45% 55% 62% 38% / 56% 47% 53% 44%;
-        transform: translate(-50%, -50%) rotate(0deg);
+        d: path("M401.5 248.5Q372 347 276 373Q180 399 123.5 324Q67 249 119 171.5Q171 94 271.5 102.5Q372 111 401.5 248.5Z");
       }
       25% {
-        border-radius: 65% 35% 42% 58% / 46% 62% 38% 54%;
+        d: path("M409 253.5Q386 357 282.5 385Q179 413 111 332Q43 251 103.5 174.5Q164 98 274.5 91Q385 84 409 253.5Z");
       }
       50% {
-        border-radius: 33% 67% 58% 42% / 53% 30% 70% 47%;
+        d: path("M393.5 246Q354 342 268 360Q182 378 126 312.5Q70 247 119.5 174.5Q169 102 270 94Q371 86 393.5 246Z");
       }
       75% {
-          border-radius: 55% 45% 33% 67% / 57% 53% 47% 43%;
+        d: path("M427.5 251Q398 352 299 375.5Q200 399 126.5 325Q53 251 113.5 176Q174 101 274.5 94.5Q375 88 427.5 251Z")
       }
       100% {
-        border-radius: 45% 55% 62% 38% / 56% 47% 53% 44%;
-        transform: translate(-50%, -50%) rotate(360deg);
+        d: path("M401.5 248.5Q372 347 276 373Q180 399 123.5 324Q67 249 119 171.5Q171 94 271.5 102.5Q372 111 401.5 248.5Z");
       }
     }
 }
