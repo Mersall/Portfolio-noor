@@ -7,8 +7,8 @@ import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage
 import type { Project } from '@/lib/data';
 
 // CREATE
-export async function createProject(projectData: Omit<Project, 'slug' | 'imageUrl'> & { imageFile?: File, slug: string, imageUrl: string }) {
-    let imageUrl = projectData.imageUrl || '';
+export async function createProject(projectData: Omit<Project, 'slug' | 'imageUrl'> & { imageFile?: File, slug: string }) {
+    let imageUrl = '';
     
     if (projectData.imageFile) {
         const storageRef = ref(storage, `projects/${projectData.slug}/${projectData.imageFile.name}`);
@@ -65,7 +65,10 @@ export async function deleteProject(slug: string) {
     const projectData = docSnap.data() as Project;
     if(projectData.imageUrl) {
         try {
-            const imageRef = ref(storage, projectData.imageUrl);
+            // Since we know the storage path structure, we can derive it.
+            // This is more robust than trying to create a ref from the full URL.
+            const path = `projects/${slug}/${projectData.imageUrl.split('/').pop()?.split('?')[0]}`;
+            const imageRef = ref(storage, path);
             await deleteObject(imageRef);
         } catch (error: any) {
              if (error.code !== 'storage/object-not-found') {
