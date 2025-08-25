@@ -10,10 +10,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { cn } from '@/lib/utils';
-import { Check, Loader2 } from 'lucide-react';
-import { getSettings, saveSettings } from '@/lib/store/settings';
+import { Check, Loader2, AlertCircle } from 'lucide-react';
+import { getSettings, saveSettings, SiteSettings } from '@/lib/store/settings';
+import { Alert, AlertTitle, AlertDescription as AlertDescriptionComponent } from '@/components/ui/alert';
 
 const settingsSchema = z.object({
   heroHeadline: z.string().min(1, 'Headline is required.'),
@@ -21,7 +22,6 @@ const settingsSchema = z.object({
   linkedinUrl: z.string().url().or(z.literal('')),
   email: z.string().email().or(z.literal('')),
   
-  // Theme
   colorPrimary: z.string().regex(/^hsl\(\d{1,3}, \d{1,3}%, \d{1,3}%\)$/, { message: 'Must be a valid HSL color string' }),
   colorBackground: z.string().regex(/^hsl\((\d{1,3}(?:\.\d+)?|\d+), (\d{1,3}(?:\.\d+)?)%, (\d{1,3}(?:\.\d+)?)%\)$/, { message: 'Must be a valid HSL color string' }),
   colorAccent: z.string().regex(/^hsl\((\d{1,3}(?:\.\d+)?|\d+), (\d{1,3}(?:\.\d+)?)%, (\d{1,3}(?:\.\d+)?)%\)$/, { message: 'Must be a valid HSL color string' }),
@@ -43,7 +43,6 @@ const palettes: Palette[] = [
     { name: 'Latte', background: 'hsl(38, 79%, 96%)', primary: 'hsl(24, 20%, 23%)', accent: 'hsl(38, 24%, 90%)' },
 ]
 
-// Helper to get HSL string from CSS variables
 const getHslFromCss = (variable: string) => {
     if (typeof window === 'undefined') return 'hsl(0, 0%, 0%)';
     const style = getComputedStyle(document.documentElement);
@@ -53,7 +52,6 @@ const getHslFromCss = (variable: string) => {
     return `hsl(${h}, ${s}%, ${l}%)`
 }
 
-// Helper to set HSL string to CSS variables
 const setHslToCss = (variable: string, hslString: string) => {
     if (typeof window === 'undefined') return;
     const match = hslString.match(/hsl\((\d+(?:\.\d+)?|\d+),\s*([\d.]+)%,\s*([\d.]+)%\)/);
@@ -68,44 +66,46 @@ export default function SettingsPage() {
     const { toast } = useToast();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
     const form = useForm<SettingsFormValues>({
         resolver: zodResolver(settingsSchema),
     });
 
-    useEffect(() => {
-        async function loadSettings() {
-            setLoading(true);
-            try {
-                let settings = await getSettings();
-                if (!settings) {
-                    settings = {
-                        heroHeadline: "Welcome, I design and code digital experiences with craft and care. Selected works below ↓",
-                        aboutMeText: "Hello! I'm an artist and designer with a passion for creating intuitive, beautiful, and functional user experiences. With a background in fine arts and a love for technology, I bridge the gap between aesthetics and usability.\n\nMy work is driven by empathy for the user and a meticulous attention to detail. I believe that good design is not just about how it looks, but about how it feels and functions. I strive to create products that are not only visually appealing but also a joy to use.\n\nWhen I'm not designing, you can find me sketching in a coffee shop, exploring new hiking trails, or getting lost in a good book.",
-                        linkedinUrl: 'https://linkedin.com',
-                        email: 'hello@artfolio.com',
-                        colorPrimary: getHslFromCss('--primary'),
-                        colorBackground: getHslFromCss('--background'),
-                        colorAccent: getHslFromCss('--accent'),
-                   };
-                }
-                form.reset(settings);
-            } catch (error) {
-                console.error("Failed to load settings", error);
-                toast({ title: "Error", description: "Could not load settings.", variant: "destructive" });
-            } finally {
-                setLoading(false);
+    const loadSettings = useCallback(async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            let settings = await getSettings();
+            if (!settings) {
+                settings = {
+                    heroHeadline: "Welcome, I design and code digital experiences with craft and care. Selected works below ↓",
+                    aboutMeText: "Hello! I'm an artist and designer with a passion for creating intuitive, beautiful, and functional user experiences...",
+                    linkedinUrl: 'https://linkedin.com',
+                    email: 'hello@artfolio.com',
+                    colorPrimary: getHslFromCss('--primary'),
+                    colorBackground: getHslFromCss('--background'),
+                    colorAccent: getHslFromCss('--accent'),
+               };
             }
+            form.reset(settings);
+        } catch (err: any) {
+            console.error("Failed to load settings", err);
+            setError(err.message || "Could not load settings.");
+        } finally {
+            setLoading(false);
         }
+    }, [form]);
+
+    useEffect(() => {
         loadSettings();
-    }, [form, toast]);
+    }, [loadSettings]);
 
 
   const onSubmit = async (data: SettingsFormValues) => {
     setIsSubmitting(true);
     try {
         await saveSettings(data);
-        // Update live CSS variables
         setHslToCss('--primary', data.colorPrimary);
         setHslToCss('--background', data.colorBackground);
         setHslToCss('--accent', data.colorAccent);
@@ -114,6 +114,7 @@ export default function SettingsPage() {
             title: "Settings Saved",
             description: "Your site-wide settings have been updated."
         });
+        form.reset(data); // to reset isDirty state
     } catch (error) {
         console.error("Failed to save settings", error);
         toast({ title: "Error", description: "Could not save settings.", variant: "destructive" });
@@ -138,6 +139,20 @@ export default function SettingsPage() {
         </div>
       );
   }
+
+   if (error) {
+        return (
+            <Alert variant="destructive" className="my-4">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Error Loading Settings</AlertTitle>
+                <AlertDescriptionComponent>
+                    {error}
+                     <p className='mt-2'>This usually means you need to create a Firestore database in the Firebase console for your project. Once created, you can retry.</p>
+                    <Button onClick={loadSettings} className="mt-4">Retry</Button>
+                </AlertDescriptionComponent>
+            </Alert>
+        );
+    }
 
   return (
     <Form {...form}>
