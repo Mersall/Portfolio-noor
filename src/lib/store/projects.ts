@@ -2,7 +2,7 @@
 'use client';
 
 import { db, storage } from '@/lib/firebase';
-import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where, getDoc, FirestoreError } from 'firebase/firestore';
+import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where, getDoc, FirestoreError, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import type { Project } from '@/lib/data';
 
@@ -23,7 +23,7 @@ export async function createProject(projectData: Omit<Project, 'slug' | 'imageUr
     // We explicitly use the slug as the document ID
     const projectDocRef = doc(db, 'projects', projectData.slug);
 
-    await addDoc(projectsCollection, {
+    await setDoc(projectDocRef, {
         ...rest,
         imageUrl: imageUrl
     });
