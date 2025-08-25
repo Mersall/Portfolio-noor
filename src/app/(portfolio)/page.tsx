@@ -67,8 +67,8 @@ export default function Home() {
 
   return (
     <div className="space-y-16 md:space-y-24 relative">
-        <section className="relative grid grid-cols-1 md:grid-cols-2 items-center gap-8 min-h-[calc(100vh-10rem)]">
-            <div className='relative z-10 flex flex-col items-start text-left'>
+        <section className="relative grid grid-cols-1 md:grid-cols-2 items-center justify-items-center gap-8 min-h-[calc(100vh-10rem)]">
+            <div className='relative z-10 flex flex-col items-start text-left md:justify-self-start'>
                 <motion.h1 
                     variants={sentence}
                     initial="hidden"
@@ -82,24 +82,22 @@ export default function Home() {
                     ))}
                 </motion.h1>
             </div>
-             <div className="relative w-full h-[60vh] flex items-center justify-center">
-                 <div className="relative w-full h-full max-w-[40vmax] aspect-[2/3] flex items-center justify-center overflow-hidden">
-                     <Image 
-                        src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop"
-                        alt="Abstract mountain landscape"
-                        width={600}
-                        height={900}
-                        className="h-full w-full object-cover"
-                        priority
-                        data-ai-hint="abstract landscape"
-                    />
-                    <div 
-                        className="absolute inset-0 bg-no-repeat bg-cover bg-center animate-blob-rotate z-10 mix-blend-lighten"
-                        style={{ 
-                            backgroundImage: `url('https://i.postimg.cc/2ymkN9N4/blob-haikei-2.png')`,
-                        }}
-                    />
-                 </div>
+             <div className="relative w-[40vmax] aspect-[2/3] flex items-center justify-center overflow-hidden">
+                 <Image 
+                    src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop"
+                    alt="Abstract mountain landscape"
+                    width={600}
+                    height={900}
+                    className="h-full w-full object-cover"
+                    priority
+                    data-ai-hint="abstract landscape"
+                />
+                <div 
+                    className="absolute inset-0 bg-no-repeat bg-cover bg-center animate-blob-rotate z-10 mix-blend-lighten"
+                    style={{ 
+                        backgroundImage: `url('https://i.postimg.cc/2ymkN9N4/blob-haikei-2.png')`,
+                    }}
+                />
             </div>
         </section>
 
