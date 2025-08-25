@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { db, storage } from '@/lib/firebase';
@@ -7,45 +8,56 @@ import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage
 import type { Project } from '@/lib/data';
 
 // CREATE
-export async function createProject(projectData: Omit<Project, 'slug' | 'imageUrl'> & { imageFile?: File, slug: string }) {
+export async function createProject(projectData: Omit<Project, 'imageUrl'> & { imageFile?: File }) {
+    const { imageFile, slug, ...rest } = projectData;
     let imageUrl = '';
-    
-    if (projectData.imageFile) {
-        const storageRef = ref(storage, `projects/${projectData.slug}/${projectData.imageFile.name}`);
-        const snapshot = await uploadBytes(storageRef, projectData.imageFile);
+
+    if (imageFile) {
+        const storageRef = ref(storage, `projects/${slug}/${imageFile.name}`);
+        const snapshot = await uploadBytes(storageRef, imageFile);
         imageUrl = await getDownloadURL(snapshot.ref);
     }
     
-    const { imageFile, ...rest } = projectData;
-
-    // We explicitly use the slug as the document ID
-    const projectDocRef = doc(db, 'projects', projectData.slug);
+    const projectDocRef = doc(db, 'projects', slug);
 
     await setDoc(projectDocRef, {
         ...rest,
-        imageUrl: imageUrl
+        slug,
+        imageUrl,
     });
-    return projectData.slug;
+
+    return slug;
 }
 
 // UPDATE
 export async function updateProject(slug: string, projectData: Partial<Project> & { imageFile?: File }) {
     const docRef = doc(db, 'projects', slug);
-
-    let imageUrl = projectData.imageUrl;
-    if (projectData.imageFile) {
-        const storageRef = ref(storage, `projects/${slug}/${projectData.imageFile.name}`);
-        const snapshot = await uploadBytes(storageRef, projectData.imageFile);
-        imageUrl = await getDownloadURL(snapshot.ref);
-    }
-
     const { imageFile, ...rest } = projectData;
-    const dataToUpdate: Partial<Project> & { imageUrl?: string } = {
-        ...rest,
-    };
 
-    if(imageUrl !== undefined) {
-        dataToUpdate.imageUrl = imageUrl;
+    const dataToUpdate: { [key: string]: any } = { ...rest };
+
+    if (imageFile) {
+        // First, get the old project data to find the old image URL
+        const oldDocSnap = await getDoc(docRef);
+        if (oldDocSnap.exists()) {
+            const oldData = oldDocSnap.data() as Project;
+            // If there's an old image, delete it after the new one is uploaded.
+            if (oldData.imageUrl) {
+                 try {
+                    const oldImageRef = ref(storage, oldData.imageUrl);
+                    await deleteObject(oldImageRef);
+                 } catch(error: any) {
+                     if (error.code !== 'storage/object-not-found') {
+                        console.warn("Could not delete old image, continuing update.", error);
+                    }
+                 }
+            }
+        }
+        
+        // Now, upload the new image
+        const newStorageRef = ref(storage, `projects/${slug}/${imageFile.name}`);
+        const snapshot = await uploadBytes(newStorageRef, imageFile);
+        dataToUpdate.imageUrl = await getDownloadURL(snapshot.ref);
     }
 
     await updateDoc(docRef, dataToUpdate);
@@ -61,18 +73,17 @@ export async function deleteProject(slug: string) {
          throw new Error("Project not found");
     }
     
-    // Also delete image from storage
     const projectData = docSnap.data() as Project;
-    if(projectData.imageUrl) {
+    if (projectData.imageUrl) {
         try {
-            // Since we know the storage path structure, we can derive it.
-            // This is more robust than trying to create a ref from the full URL.
-            const path = `projects/${slug}/${projectData.imageUrl.split('/').pop()?.split('?')[0]}`;
-            const imageRef = ref(storage, path);
+            const imageRef = ref(storage, projectData.imageUrl);
             await deleteObject(imageRef);
         } catch (error: any) {
-             if (error.code !== 'storage/object-not-found') {
+             if (error.code === 'storage/object-not-found') {
+                console.log("Image already deleted or never existed.");
+            } else {
                 console.error("Error deleting image from storage:", error);
+                // We don't re-throw because we want to proceed with deleting the DB entry
             }
         }
     }

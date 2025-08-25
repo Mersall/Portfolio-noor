@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useForm, useFieldArray } from 'react-hook-form';
@@ -87,7 +88,7 @@ export function ProjectForm({ project }: ProjectFormProps) {
                 description: `The project "${data.title}" has been saved.`
             });
         } else {
-            await createProject(projectData as any); // Cast needed due to imageFile property
+            await createProject(projectData);
              toast({
                 title: "Project Created",
                 description: `The project "${data.title}" has been created.`
@@ -95,11 +96,11 @@ export function ProjectForm({ project }: ProjectFormProps) {
         }
         router.push('/admin/projects');
         router.refresh(); // To reflect changes in the project list
-    } catch(error) {
+    } catch(error: any) {
         console.error(error);
         toast({
             title: "An error occurred",
-            description: "Could not save the project. Please try again.",
+            description: error.message || "Could not save the project. Please try again.",
             variant: "destructive"
         });
     } finally {
