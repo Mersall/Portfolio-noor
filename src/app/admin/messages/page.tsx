@@ -1,10 +1,11 @@
 
+
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, AlertCircle, Mail, MailOpen } from "lucide-react";
+import { Loader2, AlertCircle, Mail, MailOpen, Trash2, EyeOff } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -25,7 +26,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { getMessages, ContactMessage, markMessageAsRead } from '@/lib/store/messages';
+import { getMessages, ContactMessage, updateMessageReadStatus, deleteMessage } from '@/lib/store/messages';
 import { formatDistanceToNow } from 'date-fns';
 
 export default function AdminMessagesPage() {
@@ -33,6 +34,7 @@ export default function AdminMessagesPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [selectedMessage, setSelectedMessage] = useState<ContactMessage | null>(null);
+    const [messageToDelete, setMessageToDelete] = useState<ContactMessage | null>(null);
     const { toast } = useToast();
 
     const fetchMessages = useCallback(async () => {
@@ -57,14 +59,48 @@ export default function AdminMessagesPage() {
         setSelectedMessage(message);
         if (!message.read && message.id) {
             try {
-                await markMessageAsRead(message.id);
+                await updateMessageReadStatus(message.id, true);
                 setMessages(prev => prev.map(m => m.id === message.id ? {...m, read: true} : m));
             } catch (error) {
                 console.error("Failed to mark message as read", error);
-                // Optionally show a toast error
             }
         }
     };
+    
+    const handleMarkAsUnread = async () => {
+        if (selectedMessage && selectedMessage.id) {
+            try {
+                await updateMessageReadStatus(selectedMessage.id, false);
+                setMessages(prev => prev.map(m => m.id === selectedMessage.id ? {...m, read: false} : m));
+                toast({ title: "Message marked as unread." });
+            } catch (error) {
+                 toast({ title: "Error", description: "Could not mark as unread.", variant: "destructive" });
+            } finally {
+                setSelectedMessage(null);
+            }
+        }
+    }
+
+    const handleDeleteClick = () => {
+        if (selectedMessage) {
+            setMessageToDelete(selectedMessage);
+            setSelectedMessage(null);
+        }
+    };
+    
+    const handleDeleteConfirm = async () => {
+        if (messageToDelete && messageToDelete.id) {
+            try {
+                await deleteMessage(messageToDelete.id);
+                setMessages(prev => prev.filter(m => m.id !== messageToDelete.id));
+                toast({ title: "Message Deleted" });
+            } catch (error) {
+                toast({ title: "Error", description: "Could not delete message.", variant: "destructive" });
+            } finally {
+                setMessageToDelete(null);
+            }
+        }
+    }
 
 
     const renderContent = () => {
@@ -147,7 +183,7 @@ export default function AdminMessagesPage() {
                     <AlertDialogHeader>
                         <AlertDialogTitle>Message from {selectedMessage?.name}</AlertDialogTitle>
                         <AlertDialogDescription className="text-xs text-muted-foreground pt-2">
-                             <p>Email: {selectedMessage?.email}</p>
+                             <p>Email: <a href={`mailto:${selectedMessage?.email}`} className="text-primary hover:underline">{selectedMessage?.email}</a></p>
                              <p>Received: {selectedMessage?.createdAt?.toDate && formatDistanceToNow(selectedMessage.createdAt.toDate(), { addSuffix: true })}</p>
                         </AlertDialogDescription>
                     </AlertDialogHeader>
@@ -155,10 +191,24 @@ export default function AdminMessagesPage() {
                         {selectedMessage?.message}
                     </div>
                     <AlertDialogFooter>
+                        <Button variant="destructive" onClick={handleDeleteClick}><Trash2 className="mr-2"/> Delete</Button>
+                        <Button variant="outline" onClick={handleMarkAsUnread}><EyeOff className="mr-2"/> Mark as Unread</Button>
                         <AlertDialogCancel onClick={() => setSelectedMessage(null)}>Close</AlertDialogCancel>
-                        <AlertDialogAction asChild>
-                            <a href={`mailto:${selectedMessage?.email}`}>Reply</a>
-                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+            
+            <AlertDialog open={!!messageToDelete} onOpenChange={(open) => !open && setMessageToDelete(null)}>
+                 <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the message from "{messageToDelete?.name}".
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive hover:bg-destructive/80">Delete Message</AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>

@@ -1,6 +1,7 @@
 
+
 import { db } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp, query, orderBy, getDocs, FirestoreError, doc, updateDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, query, orderBy, getDocs, FirestoreError, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 
 export interface ContactMessage {
   id?: string;
@@ -40,12 +41,23 @@ export async function getMessages(): Promise<ContactMessage[]> {
     }
 }
 
-export async function markMessageAsRead(messageId: string): Promise<void> {
+export async function updateMessageReadStatus(messageId: string, read: boolean): Promise<void> {
     try {
         const messageDocRef = doc(db, 'messages', messageId);
-        await updateDoc(messageDocRef, { read: true });
+        await updateDoc(messageDocRef, { read });
     } catch (error) {
-        console.error("Error marking message as read: ", error);
+        console.error("Error updating message read status: ", error);
         throw new Error("Could not update the message in Firestore.");
+    }
+}
+
+
+export async function deleteMessage(messageId: string): Promise<void> {
+    try {
+        const messageDocRef = doc(db, 'messages', messageId);
+        await deleteDoc(messageDocRef);
+    } catch (error) {
+        console.error("Error deleting message: ", error);
+        throw new Error("Could not delete the message from Firestore.");
     }
 }
