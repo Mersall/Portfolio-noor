@@ -112,38 +112,16 @@ h1,h2,h3,h4,h5,h6 {
 
 
 @layer utilities {
-    .blob-shape {
-      animation: blob-spin 10s linear infinite;
-    }
-    #blob-path {
-      animation: blob-morph 10s ease-in-out infinite alternate;
-    }
-
-
-    @keyframes blob-spin {
-      from {
+    @keyframes blob-rotate {
+      0% {
         transform: rotate(0deg);
       }
-      to {
+      100% {
         transform: rotate(360deg);
       }
     }
 
-    @keyframes blob-morph {
-      0% {
-        d: path("M401.5 248.5Q372 347 276 373Q180 399 123.5 324Q67 249 119 171.5Q171 94 271.5 102.5Q372 111 401.5 248.5Z");
-      }
-      25% {
-        d: path("M409 253.5Q386 357 282.5 385Q179 413 111 332Q43 251 103.5 174.5Q164 98 274.5 91Q385 84 409 253.5Z");
-      }
-      50% {
-        d: path("M393.5 246Q354 342 268 360Q182 378 126 312.5Q70 247 119.5 174.5Q169 102 270 94Q371 86 393.5 246Z");
-      }
-      75% {
-        d: path("M427.5 251Q398 352 299 375.5Q200 399 126.5 325Q53 251 113.5 176Q174 101 274.5 94.5Q375 88 427.5 251Z")
-      }
-      100% {
-        d: path("M401.5 248.5Q372 347 276 373Q180 399 123.5 324Q67 249 119 171.5Q171 94 271.5 102.5Q372 111 401.5 248.5Z");
-      }
+    .animate-blob-rotate {
+        animation: blob-rotate 10s linear infinite forwards;
     }
 }

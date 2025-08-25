@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { getProjects } from '@/lib/store/projects';
 import { getSettings, SiteSettings } from '@/lib/store/settings';
 import { Loader2 } from 'lucide-react';
-import { BlobSVG } from './_components/blob-svg';
+
 
 const sentence = {
     hidden: { opacity: 0 },
@@ -82,16 +82,23 @@ export default function Home() {
                     ))}
                 </motion.h1>
             </div>
-            <div className="relative h-full w-full flex items-center justify-center">
-                 <BlobSVG />
-                 <div className="absolute w-[500px] h-[500px] blob-shape" style={{ clipPath: 'url(#blob-clip-path)'}}>
-                    <Image 
+             <div className="relative w-full h-[60vh] flex items-center justify-center">
+                 <div className="relative w-full h-full max-w-[40vmax] aspect-[2/3] flex items-center justify-center overflow-hidden">
+                     <Image 
                         src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop"
                         alt="Abstract mountain landscape"
-                        fill
-                        className="object-cover"
+                        width={600}
+                        height={900}
+                        className="h-[60%] w-auto aspect-[1/1] object-cover"
                         priority
                         data-ai-hint="abstract landscape"
+                    />
+                    <div 
+                        className="absolute inset-0 bg-no-repeat bg-cover bg-center animate-blob-rotate z-10 mix-blend-lighten"
+                        style={{ 
+                            backgroundImage: `url('https://i.postimg.cc/2ymkN9N4/blob-haikei-2.png')`,
+                            transform: 'scale(1.4)'
+                        }}
                     />
                  </div>
             </div>
