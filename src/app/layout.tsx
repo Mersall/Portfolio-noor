@@ -27,7 +27,6 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
-         <link rel="stylesheet" href="https://use.typekit.net/euh3sbe.css" />
       </head>
       <body className={cn("font-body antialiased", inter.variable, spaceGrotesk.variable)}>
         {children}
