@@ -32,12 +32,18 @@ export async function getMessages(): Promise<ContactMessage[]> {
         const q = query(messagesCollection, orderBy('createdAt', 'desc'));
         const querySnapshot = await getDocs(q);
         return querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as ContactMessage));
-    } catch (error) {
-        if (error instanceof FirestoreError && error.code === 'failed-precondition') {
-            throw new Error("Firestore is not enabled. Please create a Firestore database in your Firebase console.");
+    } catch (error: any) {
+        if (error instanceof FirestoreError) {
+            if (error.code === 'failed-precondition' && error.message.includes('index')) {
+                 const firestoreUrl = `https://console.firebase.google.com/project/${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}/firestore/indexes`;
+                 throw new Error(`Firestore index not found. Please create the required index in your Firebase console. The query is on the 'messages' collection, ordering by 'createdAt' descending. Visit ${firestoreUrl} to create it.`);
+            }
+            if (error.code === 'permission-denied') {
+                throw new Error("Firestore permission denied. Please check your security rules in the Firebase console.");
+            }
         }
         console.error("Error fetching messages: ", error);
-        throw new Error("Could not fetch messages from Firestore.");
+        throw new Error(`An unexpected error occurred while fetching messages: ${error.message}`);
     }
 }
 
