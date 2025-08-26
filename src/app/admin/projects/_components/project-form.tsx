@@ -13,11 +13,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { Project } from '@/lib/data';
 import { createProject, updateProject } from '@/lib/store/projects.client';
-import { Trash2, UploadCloud, Loader2, X } from 'lucide-react';
+import { Trash2, UploadCloud, Loader2, X, Eye } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Switch } from '@/components/ui/switch';
 import Image from 'next/image';
 import { useRef, useState, useEffect } from 'react';
+import { UploadProgress } from '@/components/upload-progress';
+import { ImagePreviewModal } from '@/components/image-preview-modal';
+import { ImageDropzone } from '@/components/image-dropzone';
 
 const projectSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
@@ -54,6 +57,8 @@ export function ProjectForm({ project }: ProjectFormProps) {
   const [coverPreview, setCoverPreview] = useState<string | null>(project?.coverImageUrl || null);
   const [additionalPreviews, setAdditionalPreviews] = useState<string[]>(project?.additionalImageUrls || []);
   const [existingAdditionalImages, setExistingAdditionalImages] = useState<string[]>(project?.additionalImageUrls || []);
+  const [uploadProgress, setUploadProgress] = useState<Array<{type: 'cover' | 'additional'; progress: number; fileIndex?: number}>>([]);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
 
   const defaultValues = isEditing ? {
@@ -93,19 +98,30 @@ export function ProjectForm({ project }: ProjectFormProps) {
             additionalImageUrls: existingAdditionalImages, // Pass existing URLs to be retained
         };
 
+        const handleUploadProgress = (type: 'cover' | 'additional', progress: number, fileIndex?: number) => {
+            setUploadProgress(prev => {
+                const filtered = prev.filter(p => !(p.type === type && p.fileIndex === fileIndex));
+                if (progress < 100) {
+                    return [...filtered, { type, progress, fileIndex }];
+                }
+                return filtered;
+            });
+        };
+
         if(isEditing && project?.slug) {
-            await updateProject(project.slug, projectData);
+            await updateProject(project.slug, projectData, handleUploadProgress);
             toast({
                 title: "Project Updated",
                 description: `The project "${data.title}" has been saved.`
             });
         } else {
-            await createProject(projectData);
+            await createProject(projectData, handleUploadProgress);
              toast({
                 title: "Project Created",
                 description: `The project "${data.title}" has been created.`
             });
         }
+        setUploadProgress([]); // Clear progress
         router.push('/admin/projects');
         router.refresh(); // To reflect changes in the project list
     } catch(error: any) {
@@ -123,6 +139,26 @@ export function ProjectForm({ project }: ProjectFormProps) {
   const handleCoverFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      // Validate file size (max 10MB)
+      if (file.size > 10 * 1024 * 1024) {
+        toast({
+          title: "File too large",
+          description: "Please select an image smaller than 10MB.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Invalid file type",
+          description: "Please select an image file.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
       form.setValue('coverImageFile', file, { shouldValidate: true });
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -135,11 +171,39 @@ export function ProjectForm({ project }: ProjectFormProps) {
   const handleAdditionalFilesChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
     if (files.length > 0) {
-        const currentFiles = form.getValues('additionalImageFiles') || [];
-        form.setValue('additionalImageFiles', [...currentFiles, ...files], { shouldValidate: true });
-
-        const newPreviews = files.map(file => URL.createObjectURL(file));
-        setAdditionalPreviews(prev => [...prev, ...newPreviews]);
+        const validFiles: File[] = [];
+        const validPreviews: string[] = [];
+        
+        files.forEach(file => {
+            // Validate file size (max 10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                toast({
+                    title: "File too large",
+                    description: `${file.name} is larger than 10MB and was skipped.`,
+                    variant: "destructive"
+                });
+                return;
+            }
+            
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                toast({
+                    title: "Invalid file type",
+                    description: `${file.name} is not an image and was skipped.`,
+                    variant: "destructive"
+                });
+                return;
+            }
+            
+            validFiles.push(file);
+            validPreviews.push(URL.createObjectURL(file));
+        });
+        
+        if (validFiles.length > 0) {
+            const currentFiles = form.getValues('additionalImageFiles') || [];
+            form.setValue('additionalImageFiles', [...currentFiles, ...validFiles], { shouldValidate: true });
+            setAdditionalPreviews(prev => [...prev, ...validPreviews]);
+        }
     }
   }
 
@@ -164,6 +228,17 @@ export function ProjectForm({ project }: ProjectFormProps) {
     setAdditionalPreviews(project?.additionalImageUrls || []);
     setExistingAdditionalImages(project?.additionalImageUrls || []);
 }, [project]);
+
+  // Cleanup blob URLs on unmount
+  useEffect(() => {
+    return () => {
+      additionalPreviews.forEach(preview => {
+        if (preview.startsWith('blob:')) {
+          URL.revokeObjectURL(preview);
+        }
+      });
+    };
+  }, []);
 
 
   return (
@@ -353,18 +428,33 @@ export function ProjectForm({ project }: ProjectFormProps) {
                         <div className='flex flex-col items-center justify-center space-y-4'>
                             <input type="file" accept="image/*" ref={coverFileInputRef} onChange={handleCoverFileChange} className="hidden" />
                             {coverPreview ? (
-                                <div className='relative w-full aspect-video rounded-md overflow-hidden border'>
-                                    <Image src={coverPreview} alt="Project cover preview" fill className='object-cover' />
+                                <div className="space-y-4">
+                                    <div className='relative group w-full aspect-video rounded-md overflow-hidden border'>
+                                        <Image src={coverPreview} alt="Project cover preview" fill className='object-cover' />
+                                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                                            <Button
+                                                type="button"
+                                                variant="secondary"
+                                                size="sm"
+                                                onClick={() => setPreviewImage(coverPreview)}
+                                            >
+                                                <Eye className="h-4 w-4 mr-1" />
+                                                Preview
+                                            </Button>
+                                        </div>
+                                    </div>
+                                    <Button type="button" variant="outline" onClick={() => coverFileInputRef.current?.click()} className='w-full' disabled={isSubmitting}>
+                                        <UploadCloud className="mr-2" />
+                                        Change Cover Image
+                                    </Button>
                                 </div>
                             ) : (
-                                <div className='w-full aspect-video rounded-md border-2 border-dashed flex items-center justify-center'>
-                                    <p className='text-muted-foreground'>No image provided</p>
-                                </div>
+                                <ImageDropzone
+                                    onDrop={(files) => handleCoverFileChange({ target: { files } } as any)}
+                                    disabled={isSubmitting}
+                                    className="aspect-video"
+                                />
                             )}
-                            <Button type="button" variant="outline" onClick={() => coverFileInputRef.current?.click()} className='w-full' disabled={isSubmitting}>
-                                <UploadCloud className="mr-2" />
-                                {coverPreview ? 'Change Cover' : 'Upload Cover'}
-                            </Button>
                         </div>
                     </CardContent>
                  </Card>
@@ -379,28 +469,52 @@ export function ProjectForm({ project }: ProjectFormProps) {
                                     <div className="aspect-square rounded-md overflow-hidden border">
                                         <Image src={src} alt={`Additional image ${index + 1}`} fill className="object-cover" />
                                     </div>
-                                    <Button
-                                        type="button"
-                                        variant="destructive"
-                                        size="icon"
-                                        className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                                        onClick={() => removeAdditionalImage(index)}
-                                    >
-                                        <X className="h-4 w-4" />
-                                    </Button>
+                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
+                                        <Button
+                                            type="button"
+                                            variant="secondary"
+                                            size="icon"
+                                            className="h-8 w-8"
+                                            onClick={() => setPreviewImage(src)}
+                                        >
+                                            <Eye className="h-4 w-4" />
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="destructive"
+                                            size="icon"
+                                            className="h-8 w-8"
+                                            onClick={() => removeAdditionalImage(index)}
+                                        >
+                                            <X className="h-4 w-4" />
+                                        </Button>
+                                    </div>
                                 </div>
                             ))}
                         </div>
                         <input type="file" accept="image/*" ref={additionalFileInputRef} onChange={handleAdditionalFilesChange} className="hidden" multiple />
-                        <Button type="button" variant="outline" onClick={() => additionalFileInputRef.current?.click()} className='w-full' disabled={isSubmitting}>
-                            <UploadCloud className="mr-2" />
-                            Add Images
-                        </Button>
+                        <ImageDropzone
+                            onDrop={(files) => handleAdditionalFilesChange({ target: { files } } as any)}
+                            multiple
+                            disabled={isSubmitting}
+                        >
+                            <div className="flex items-center justify-center gap-2 py-4">
+                                <UploadCloud className="h-5 w-5" />
+                                <span>Add More Images</span>
+                            </div>
+                        </ImageDropzone>
                     </CardContent>
                  </Card>
             </div>
         </div>
       </form>
+      <UploadProgress uploads={uploadProgress} />
+      <ImagePreviewModal 
+        isOpen={!!previewImage} 
+        onClose={() => setPreviewImage(null)} 
+        imageSrc={previewImage || ''} 
+        imageAlt="Project image preview"
+      />
     </Form>
   );
 }

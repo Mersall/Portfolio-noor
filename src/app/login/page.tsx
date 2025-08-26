@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -7,8 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { auth } from '@/lib/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 
@@ -18,30 +16,40 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const supabase = createSupabaseBrowserClient();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      localStorage.setItem('authenticated', 'true');
-      router.push('/admin');
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      if (data.user) {
+        router.push('/admin');
+        router.refresh();
+      }
     } catch (error: any) {
       console.error('Login failed:', error);
       let errorMessage = 'An unknown error occurred.';
-      switch (error.code) {
-        case 'auth/user-not-found':
-        case 'auth/wrong-password':
+      
+      if (error.message) {
+        if (error.message.includes('Invalid login credentials')) {
           errorMessage = 'Invalid email or password.';
-          break;
-        case 'auth/invalid-email':
-          errorMessage = 'Please enter a valid email address.';
-          break;
-        default:
-          errorMessage = 'Failed to login. Please try again later.';
-          break;
+        } else if (error.message.includes('Email not confirmed')) {
+          errorMessage = 'Please confirm your email before logging in.';
+        } else {
+          errorMessage = error.message;
+        }
       }
+      
       toast({
         title: 'Login Failed',
         description: errorMessage,

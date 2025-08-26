@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { getMessages, ContactMessage, updateMessageReadStatus, deleteMessage } from '@/lib/store/messages';
+import { getMessagesClient, ContactMessage, updateMessageReadStatus, deleteMessage } from '@/lib/store/messages';
 import { formatDistanceToNow } from 'date-fns';
 
 export default function AdminMessagesPage() {
@@ -41,10 +41,10 @@ export default function AdminMessagesPage() {
         try {
             setLoading(true);
             setError(null);
-            const fetchedMessages = await getMessages();
+            const fetchedMessages = await getMessagesClient();
             const sortedMessages = fetchedMessages.sort((a, b) => {
-                const dateA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
-                const dateB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+                const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+                const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
                 return dateB - dateA;
             });
             setMessages(sortedMessages);
@@ -158,7 +158,7 @@ export default function AdminMessagesPage() {
                             <TableCell className="font-medium">{message.name}</TableCell>
                             <TableCell className="text-muted-foreground truncate max-w-sm">{message.message}</TableCell>
                             <TableCell>
-                                {message.createdAt?.toDate ? formatDistanceToNow(message.createdAt.toDate(), { addSuffix: true }) : 'Just now'}
+                                {message.createdAt ? formatDistanceToNow(new Date(message.createdAt), { addSuffix: true }) : 'Just now'}
                             </TableCell>
                         </TableRow>
                     ))}
@@ -188,7 +188,7 @@ export default function AdminMessagesPage() {
                         <AlertDialogTitle>Message from {selectedMessage?.name}</AlertDialogTitle>
                         <AlertDialogDescription className="text-xs text-muted-foreground pt-2">
                              <p>Email: <a href={`mailto:${selectedMessage?.email}`} className="text-primary hover:underline">{selectedMessage?.email}</a></p>
-                             <p>Received: {selectedMessage?.createdAt?.toDate ? formatDistanceToNow(selectedMessage.createdAt.toDate(), { addSuffix: true }) : 'Just now'}</p>
+                             <p>Received: {selectedMessage?.createdAt ? formatDistanceToNow(new Date(selectedMessage.createdAt), { addSuffix: true }) : 'Just now'}</p>
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <div className="prose prose-sm dark:prose-invert max-h-[50vh] overflow-y-auto p-1">

@@ -7,8 +7,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
-import { getProjects } from '@/lib/store/projects.server';
-import { getSettings } from '@/lib/store/settings';
+import { getProjectsClient, getFeaturedProjectsClient } from '@/lib/store/projects.server';
+import { getSettingsClient } from '@/lib/store/settings';
 import type { SiteSettings } from '@/lib/store/settings';
 import { Loader2 } from 'lucide-react';
 import { HeroWebGL } from './_components/hero-webgl';
@@ -43,8 +43,8 @@ export default function Home() {
         try {
             setLoading(true);
             const [fetchedProjects, fetchedSettings] = await Promise.all([
-                getProjects(),
-                getSettings()
+                getProjectsClient(),
+                getSettingsClient()
             ]);
             setProjects(fetchedProjects.filter(p => p.featured));
             setSettings(fetchedSettings);

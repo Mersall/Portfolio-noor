@@ -1,6 +1,6 @@
 import { Header } from "./_components/header";
 import { Footer } from "./_components/footer";
-import { getSettings } from "@/lib/store/settings";
+import { getSettings } from "@/lib/store/settings.server";
 
 export default async function PortfolioLayout({
   children,
@@ -11,7 +11,7 @@ export default async function PortfolioLayout({
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
-      <Header />
+      <Header siteTitle={settings?.siteTitle || 'Portfolio'} />
       <main className="flex-grow py-16 md:py-24">
         {children}
       </main>

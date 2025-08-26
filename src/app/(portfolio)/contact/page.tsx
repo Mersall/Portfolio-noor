@@ -13,7 +13,7 @@ import { Mail, Linkedin, ArrowRight, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { submitContactForm } from '@/lib/store/messages';
 import { useState, useEffect } from 'react';
-import { getSettings, SiteSettings } from '@/lib/store/settings';
+import { getSettingsClient, SiteSettings } from '@/lib/store/settings';
 
 const contactSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -28,7 +28,7 @@ export default function ContactPage() {
 
   useEffect(() => {
     async function fetchSettings() {
-      const fetchedSettings = await getSettings();
+      const fetchedSettings = await getSettingsClient();
       setSettings(fetchedSettings);
     }
     fetchSettings();
@@ -71,10 +71,11 @@ export default function ContactPage() {
         <div className="grid md:grid-cols-2 gap-16 items-start">
             <div className="space-y-8">
                 <div className="space-y-4">
-                    <h1 className="text-4xl md:text-5xl font-headline font-bold">Let's Connect</h1>
+                    <h1 className="text-4xl md:text-5xl font-headline font-bold">
+                        {settings?.contactPageTitle || "Let's Connect"}
+                    </h1>
                     <p className="text-lg text-muted-foreground">
-                        Have a project in mind, a question, or just want to say hello? I'd love to hear from you.
-                        Fill out the form or reach out via email or social media.
+                        {settings?.contactPageText || "Have a project in mind, a question, or just want to say hello? I'd love to hear from you. Fill out the form or reach out via email or social media."}
                     </p>
                 </div>
                  <div className="space-y-4">

@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { Inter, Space_Grotesk } from 'next/font/google';
 import { cn } from '@/lib/utils';
+import { getSettings } from '@/lib/store/settings.server';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -14,10 +15,14 @@ const spaceGrotesk = Space_Grotesk({
   variable: '--font-headline',
 })
 
-export const metadata: Metadata = {
-  title: 'Artfolio Interactive',
-  description: 'A portfolio for a visual artist and product designer.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings();
+  
+  return {
+    title: settings?.siteTitle || 'Portfolio',
+    description: 'A portfolio for a visual artist and product designer.',
+  };
+}
 
 export default function RootLayout({
   children,

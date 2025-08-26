@@ -8,8 +8,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
-import { getMessages, ContactMessage } from "@/lib/store/messages";
+import { getMessagesClient, ContactMessage } from "@/lib/store/messages";
 import { Badge } from "@/components/ui/badge";
+import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
+import { getSettingsClient } from "@/lib/store/settings";
 
 const Logo = () => (
     <Link href="/" className="flex items-center gap-2">
@@ -26,27 +28,38 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     const router = useRouter();
     const pathname = usePathname();
     const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+    const supabase = createSupabaseBrowserClient();
     const [unreadMessages, setUnreadMessages] = useState(0);
+    const [artistName, setArtistName] = useState('Artist Name');
+    const [artistEmail, setArtistEmail] = useState('');
 
     const fetchMessages = useCallback(async () => {
-        const messages = await getMessages();
+        const messages = await getMessagesClient();
         const unread = messages.filter(m => !m.read).length;
         setUnreadMessages(unread);
     }, []);
 
     useEffect(() => {
-        // This is a client-side only check for the prototype.
-        const authStatus = localStorage.getItem('authenticated') === 'true';
-        setIsAuthenticated(authStatus);
-        if (!authStatus && pathname !== '/login') {
-            router.push('/login');
-        } else if (authStatus) {
-            fetchMessages();
+        async function checkAuth() {
+            const { data: { session } } = await supabase.auth.getSession();
+            setIsAuthenticated(!!session);
+            if (!session && pathname !== '/login') {
+                router.push('/login');
+            } else if (session) {
+                fetchMessages();
+                // Fetch settings
+                const settings = await getSettingsClient();
+                if (settings) {
+                    setArtistName(settings.artistName || 'Artist Name');
+                    setArtistEmail(settings.email || '');
+                }
+            }
         }
-    }, [pathname, router, fetchMessages]);
+        checkAuth();
+    }, [pathname, router, fetchMessages, supabase.auth]);
 
-    const handleLogout = () => {
-        localStorage.removeItem('authenticated');
+    const handleLogout = async () => {
+        await supabase.auth.signOut();
         router.push('/login');
     };
 
@@ -105,9 +118,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                           <Link href="#">
                               <Avatar className="size-7">
                                   <AvatarImage src="https://placehold.co/40x40" data-ai-hint="artist avatar" />
-                                  <AvatarFallback>A</AvatarFallback>
+                                  <AvatarFallback>{artistName.charAt(0).toUpperCase()}</AvatarFallback>
                               </Avatar>
-                              <span className="truncate">Artist Name</span>
+                              <span className="truncate">{artistName}</span>
                           </Link>
                       </SidebarMenuButton>
                   </SidebarMenuItem>

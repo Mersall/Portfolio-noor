@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Plus, MoreHorizontal, Edit, Trash2, Loader2, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { Project } from "@/lib/data";
-import { getProjects } from "@/lib/store/projects.server";
+import { getProjectsClient } from "@/lib/store/projects.server";
 import { deleteProject } from '@/lib/store/projects.client';
 import {
   Table,
@@ -49,7 +49,7 @@ export default function AdminProjectsPage() {
         try {
             setLoading(true);
             setError(null);
-            const fetchedProjects = await getProjects();
+            const fetchedProjects = await getProjectsClient();
             setProjects(fetchedProjects);
         } catch (err: any) {
             console.error("Failed to fetch projects", err);

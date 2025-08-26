@@ -13,11 +13,12 @@ import { useToast } from '@/hooks/use-toast';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { Check, Loader2, AlertCircle, UploadCloud } from 'lucide-react';
-import { getSettings, saveSettings, SiteSettings } from '@/lib/store/settings';
+import { getSettingsClient, saveSettings, SiteSettings } from '@/lib/store/settings';
 import { Alert, AlertTitle, AlertDescription as AlertDescriptionComponent } from '@/components/ui/alert';
 import Image from 'next/image';
 
 const settingsSchema = z.object({
+  siteTitle: z.string().min(1, 'Site title is required.'),
   heroHeadline: z.string().min(1, 'Headline is required.'),
   aboutMeText: z.string().min(1, 'About Me text is required.'),
   linkedinUrl: z.string().url().or(z.literal('')),
@@ -25,14 +26,19 @@ const settingsSchema = z.object({
   behanceUrl: z.string().url().or(z.literal('')),
   email: z.string().email().or(z.literal('')),
   
-  aboutMeImageUrl: z.string().optional(),
+  aboutMeImageUrl: z.string().nullable().optional(),
   aboutMeImageFile: z.instanceof(File).optional(),
-  resumeUrl: z.string().optional(),
+  resumeUrl: z.string().nullable().optional(),
   resumeFile: z.instanceof(File).optional(),
 
-  colorPrimary: z.string().regex(/^hsl\(\d{1,3}, \d{1,3}%, \d{1,3}%\)$/, { message: 'Must be a valid HSL color string' }),
-  colorBackground: z.string().regex(/^hsl\((\d{1,3}(?:\.\d+)?|\d+), (\d{1,3}(?:\.\d+)?)%, (\d{1,3}(?:\.\d+)?)%\)$/, { message: 'Must be a valid HSL color string' }),
-  colorAccent: z.string().regex(/^hsl\((\d{1,3}(?:\.\d+)?|\d+), (\d{1,3}(?:\.\d+)?)%, (\d{1,3}(?:\.\d+)?)%\)$/, { message: 'Must be a valid HSL color string' }),
+  colorPrimary: z.string(),
+  colorBackground: z.string(),
+  colorAccent: z.string(),
+  
+  // New fields
+  artistName: z.string().min(1, 'Artist name is required.'),
+  contactPageTitle: z.string().min(1, 'Contact page title is required.'),
+  contactPageText: z.string().min(1, 'Contact page text is required.'),
 });
 
 type SettingsFormValues = z.infer<typeof settingsSchema>;
@@ -85,13 +91,21 @@ export default function SettingsPage() {
         resolver: zodResolver(settingsSchema),
     });
 
+    // Log form errors
+    useEffect(() => {
+        if (Object.keys(form.formState.errors).length > 0) {
+            console.log('Form validation errors:', form.formState.errors);
+        }
+    }, [form.formState.errors]);
+
     const loadSettings = useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
-            let settings = await getSettings();
+            let settings = await getSettingsClient();
             if (!settings) {
                 settings = {
+                    siteTitle: "James Finch * Digital Product Design",
                     heroHeadline: "Welcome, I design and code digital experiences with craft and care. Selected works below",
                     aboutMeText: "Hello! I'm an artist and designer with a passion for creating intuitive, beautiful, and functional user experiences...",
                     linkedinUrl: 'https://linkedin.com',
@@ -103,9 +117,18 @@ export default function SettingsPage() {
                     colorPrimary: getHslFromCss('--primary'),
                     colorBackground: getHslFromCss('--background'),
                     colorAccent: getHslFromCss('--accent'),
+                    artistName: 'Noor',
+                    contactPageTitle: "Let's Connect",
+                    contactPageText: "Have a project in mind, a question, or just want to say hello? I'd love to hear from you. Fill out the form or reach out via email or social media.",
                };
             }
-            form.reset(settings);
+            // Convert null to empty string for form
+            const formSettings = {
+                ...settings,
+                aboutMeImageUrl: settings.aboutMeImageUrl || '',
+                resumeUrl: settings.resumeUrl || ''
+            };
+            form.reset(formSettings);
             if (settings.aboutMeImageUrl) {
                 setImagePreview(settings.aboutMeImageUrl);
             }
@@ -126,6 +149,7 @@ export default function SettingsPage() {
 
 
   const onSubmit = async (data: SettingsFormValues) => {
+    console.log('Settings form submitted:', data);
     setIsSubmitting(true);
     try {
         await saveSettings(data);
@@ -147,9 +171,13 @@ export default function SettingsPage() {
         if (data.aboutMeImageUrl) setImagePreview(data.aboutMeImageUrl);
 
 
-    } catch (error) {
+    } catch (error: any) {
         console.error("Failed to save settings", error);
-        toast({ title: "Error", description: "Could not save settings.", variant: "destructive" });
+        toast({ 
+            title: "Error", 
+            description: error.message || "Could not save settings.", 
+            variant: "destructive" 
+        });
     } finally {
         setIsSubmitting(false);
     }
@@ -211,7 +239,11 @@ export default function SettingsPage() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         <div className="flex items-center justify-between">
             <h2 className="text-3xl font-headline font-bold">Site Settings</h2>
-            <Button type="submit" disabled={isSubmitting || !form.formState.isDirty}>
+            <Button 
+                type="submit" 
+                disabled={isSubmitting}
+                onClick={() => console.log('Button clicked, isDirty:', form.formState.isDirty, 'isSubmitting:', isSubmitting)}
+            >
                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {isSubmitting ? 'Saving...' : 'Save Changes'}
             </Button>
@@ -225,6 +257,20 @@ export default function SettingsPage() {
                         <CardDescription>Update the text content across your portfolio.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
+                        <FormField
+                            control={form.control}
+                            name="siteTitle"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Site Title</FormLabel>
+                                    <FormControl>
+                                        <Input {...field} placeholder="Your Name * Your Role" />
+                                    </FormControl>
+                                    <FormDescription>This appears in the browser tab and site header</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
                          <FormField
                             control={form.control}
                             name="heroHeadline"
@@ -248,6 +294,48 @@ export default function SettingsPage() {
                                         <Textarea className="min-h-[250px]" {...field} />
                                     </FormControl>
                                     <FormDescription>Use Markdown for formatting.</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="artistName"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Artist Name</FormLabel>
+                                    <FormControl>
+                                        <Input {...field} placeholder="Your Name" />
+                                    </FormControl>
+                                    <FormDescription>Displayed in the admin sidebar</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="contactPageTitle"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Contact Page Title</FormLabel>
+                                    <FormControl>
+                                        <Input {...field} placeholder="Let's Connect" />
+                                    </FormControl>
+                                    <FormDescription>Main heading on the contact page</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="contactPageText"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Contact Page Text</FormLabel>
+                                    <FormControl>
+                                        <Textarea className="min-h-[120px]" {...field} />
+                                    </FormControl>
+                                    <FormDescription>Introductory text on the contact page</FormDescription>
                                     <FormMessage />
                                 </FormItem>
                             )}

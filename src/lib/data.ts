@@ -10,4 +10,5 @@ export type Project = {
     tags: string[];
     year: number;
     featured: boolean;
+    view_count?: number;
 };

@@ -2,7 +2,7 @@
 'use client';
 
 import { ProjectForm } from '../../_components/project-form';
-import { getProject } from '@/lib/store/projects.server';
+import { getProjectClient } from '@/lib/store/projects.server';
 import { notFound } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { Project } from '@/lib/data';
@@ -15,7 +15,7 @@ export default function EditProjectPage({ params }: { params: { slug: string } }
   useEffect(() => {
       async function fetchProject() {
           try {
-              const fetchedProject = await getProject(params.slug);
+              const fetchedProject = await getProjectClient(params.slug);
               if (!fetchedProject) {
                   notFound();
               } else {

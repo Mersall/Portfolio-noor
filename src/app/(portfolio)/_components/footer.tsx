@@ -40,7 +40,7 @@ export function Footer({ settings }: { settings: SiteSettings | null }) {
         <footer className="py-16">
             <div className="container mx-auto px-4 md:px-8">
                 <div className="flex flex-col md:flex-row justify-between items-center gap-8 border-t pt-8">
-                    <p className="text-muted-foreground text-sm">&copy; {new Date().getFullYear()} Artfolio Interactive. All Rights Reserved.</p>
+                    <p className="text-muted-foreground text-sm">&copy; 2025 Noor Portfolio. All Rights Reserved.</p>
                     <div className="flex items-center gap-2">
                         {linkedinUrl && (
                              <Button variant="ghost" size="icon" asChild>

@@ -1,11 +1,9 @@
-
 'use client';
 
-import { db, storage } from '@/lib/firebase';
-import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where, getDoc, FirestoreError, setDoc } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 import type { Project } from '@/lib/data';
 import { v4 as uuidv4 } from 'uuid';
+import { uploadToCloudinary, uploadToCloudinaryWithProgress, deleteFromCloudinary, extractPublicId } from '@/lib/cloudinary-client';
 
 type ProjectFormData = Omit<Project, 'slug' | 'coverImageUrl' | 'additionalImageUrls'> & {
     slug: string;
@@ -15,64 +13,114 @@ type ProjectFormData = Omit<Project, 'slug' | 'coverImageUrl' | 'additionalImage
     additionalImageFiles?: File[];
 };
 
-
-// Helper to upload a single file and return its URL
-const uploadFile = async (file: File, slug: string): Promise<string> => {
-    const fileRef = ref(storage, `projects/${slug}/${uuidv4()}-${file.name}`);
-    const snapshot = await uploadBytes(fileRef, file);
-    return await getDownloadURL(snapshot.ref);
+// Helper to upload a single file to Cloudinary
+const uploadFile = async (file: File, folder: string, onProgress?: (percentage: number) => void): Promise<string> => {
+    try {
+        const url = onProgress 
+            ? await uploadToCloudinaryWithProgress(file, `portfolio/projects/${folder}`, onProgress)
+            : await uploadToCloudinary(file, `portfolio/projects/${folder}`);
+        return url;
+    } catch (error) {
+        console.error('Upload error:', error);
+        throw new Error(`Failed to upload file: ${file.name}`);
+    }
 };
 
 // CREATE
-export async function createProject(projectData: ProjectFormData) {
+export async function createProject(
+    projectData: ProjectFormData,
+    onUploadProgress?: (type: 'cover' | 'additional', progress: number, fileIndex?: number) => void
+) {
+    const supabase = createSupabaseBrowserClient();
     const { coverImageFile, additionalImageFiles, slug, ...rest } = projectData;
 
     let coverImageUrl = '';
     if (coverImageFile) {
-        coverImageUrl = await uploadFile(coverImageFile, slug);
+        coverImageUrl = await uploadFile(
+            coverImageFile, 
+            slug,
+            onUploadProgress ? (progress) => onUploadProgress('cover', progress) : undefined
+        );
     }
 
     const additionalImageUrls: string[] = [];
     if (additionalImageFiles && additionalImageFiles.length > 0) {
-        const uploadPromises = additionalImageFiles.map(file => uploadFile(file, slug));
-        additionalImageUrls.push(...await Promise.all(uploadPromises));
+        for (let i = 0; i < additionalImageFiles.length; i++) {
+            const file = additionalImageFiles[i];
+            const url = await uploadFile(
+                file,
+                slug,
+                onUploadProgress ? (progress) => onUploadProgress('additional', progress, i) : undefined
+            );
+            additionalImageUrls.push(url);
+        }
     }
-    
-    const projectDocRef = doc(db, 'projects', slug);
 
-    const finalProjectData: Omit<Project, 'slug'> & { slug: string } = {
+    const finalProjectData = {
         ...rest,
         slug,
-        coverImageUrl,
-        additionalImageUrls,
+        cover_image_url: coverImageUrl,
+        additional_image_urls: additionalImageUrls,
     };
 
-    await setDoc(projectDocRef, finalProjectData);
+    const { error } = await supabase
+        .from('projects')
+        .insert(finalProjectData);
+
+    if (error) {
+        console.error('Insert error:', error);
+        throw new Error(`Failed to create project: ${error.message}`);
+    }
 
     return slug;
 }
 
 // UPDATE
-export async function updateProject(slug: string, projectData: Partial<ProjectFormData>) {
-    const docRef = doc(db, 'projects', slug);
+export async function updateProject(
+    slug: string, 
+    projectData: Partial<ProjectFormData>,
+    onUploadProgress?: (type: 'cover' | 'additional', progress: number, fileIndex?: number) => void
+) {
+    const supabase = createSupabaseBrowserClient();
     const { coverImageFile, additionalImageFiles, ...rest } = projectData;
 
-    const dataToUpdate: { [key: string]: any } = { ...rest };
+    // Get existing project data
+    const { data: existingProject, error: fetchError } = await supabase
+        .from('projects')
+        .select('*')
+        .eq('slug', slug)
+        .single();
 
-    const oldDocSnap = await getDoc(docRef);
-    const oldData = oldDocSnap.exists() ? oldDocSnap.data() as Project : null;
+    if (fetchError) {
+        throw new Error(`Failed to fetch project: ${fetchError.message}`);
+    }
+
+    const dataToUpdate: Record<string, any> = {};
+
+    // Map the data fields
+    Object.entries(rest).forEach(([key, value]) => {
+        if (value !== undefined) {
+            // Convert camelCase to snake_case for database fields
+            const dbKey = key.replace(/([A-Z])/g, '_$1').toLowerCase();
+            dataToUpdate[dbKey] = value;
+        }
+    });
 
     // Handle Cover Image Update
     if (coverImageFile) {
-        dataToUpdate.coverImageUrl = await uploadFile(coverImageFile, slug);
-        // Delete old cover image if it exists and is different
-        if (oldData?.coverImageUrl && oldData.coverImageUrl !== dataToUpdate.coverImageUrl) {
-            try {
-                await deleteObject(ref(storage, oldData.coverImageUrl));
-            } catch (error: any) {
-                 if (error.code !== 'storage/object-not-found') {
-                    console.warn("Could not delete old cover image, continuing update.", error);
-                }
+        dataToUpdate.cover_image_url = await uploadFile(
+            coverImageFile, 
+            slug,
+            onUploadProgress ? (progress) => onUploadProgress('cover', progress) : undefined
+        );
+        
+        // Delete old cover image from Cloudinary if it exists
+        if (existingProject?.cover_image_url) {
+            const publicId = extractPublicId(existingProject.cover_image_url);
+            if (publicId) {
+                await deleteFromCloudinary(publicId).catch(err => 
+                    console.warn("Could not delete old cover image:", err)
+                );
             }
         }
     }
@@ -80,60 +128,100 @@ export async function updateProject(slug: string, projectData: Partial<ProjectFo
     // Handle Additional Images
     let finalAdditionalUrls = projectData.additionalImageUrls || [];
     if (additionalImageFiles && additionalImageFiles.length > 0) {
-        const uploadPromises = additionalImageFiles.map(file => uploadFile(file, slug));
-        const newUrls = await Promise.all(uploadPromises);
+        const newUrls: string[] = [];
+        for (let i = 0; i < additionalImageFiles.length; i++) {
+            const file = additionalImageFiles[i];
+            const url = await uploadFile(
+                file,
+                slug,
+                onUploadProgress ? (progress) => onUploadProgress('additional', progress, i) : undefined
+            );
+            newUrls.push(url);
+        }
         finalAdditionalUrls = [...finalAdditionalUrls, ...newUrls];
     }
-    dataToUpdate.additionalImageUrls = finalAdditionalUrls;
-    
-    // Delete any images that were removed in the form
-    const oldUrls = oldData?.additionalImageUrls || [];
+    dataToUpdate.additional_image_urls = finalAdditionalUrls;
+
+    // Delete removed images from Cloudinary
+    const oldUrls = existingProject?.additional_image_urls || [];
     const removedUrls = oldUrls.filter(url => !finalAdditionalUrls.includes(url));
     if (removedUrls.length > 0) {
         const deletePromises = removedUrls.map(url => {
-            return deleteObject(ref(storage, url)).catch(err => {
-                 if (err.code !== 'storage/object-not-found') {
-                    console.warn(`Failed to delete removed image ${url}`, err)
-                 }
-            });
+            const publicId = extractPublicId(url);
+            if (publicId) {
+                return deleteFromCloudinary(publicId).catch(err => 
+                    console.warn(`Failed to delete removed image:`, err)
+                );
+            }
+            return Promise.resolve();
         });
         await Promise.all(deletePromises);
     }
 
+    const { error: updateError } = await supabase
+        .from('projects')
+        .update(dataToUpdate)
+        .eq('slug', slug);
 
-    await updateDoc(docRef, dataToUpdate);
+    if (updateError) {
+        throw new Error(`Failed to update project: ${updateError.message}`);
+    }
 }
-
 
 // DELETE
 export async function deleteProject(slug: string) {
-    const docRef = doc(db, 'projects', slug);
-    const docSnap = await getDoc(docRef);
+    const supabase = createSupabaseBrowserClient();
+    
+    // Get project data first
+    const { data: project, error: fetchError } = await supabase
+        .from('projects')
+        .select('*')
+        .eq('slug', slug)
+        .single();
 
-    if (!docSnap.exists()) {
-         throw new Error("Project not found");
+    if (fetchError) {
+        throw new Error(`Project not found: ${fetchError.message}`);
+    }
+
+    // Delete all images from Cloudinary
+    const deletePromises: Promise<void>[] = [];
+    
+    // Delete cover image
+    if (project.cover_image_url) {
+        const coverPublicId = extractPublicId(project.cover_image_url);
+        if (coverPublicId) {
+            deletePromises.push(
+                deleteFromCloudinary(coverPublicId).catch(err => 
+                    console.error("Error deleting cover image:", err)
+                )
+            );
+        }
     }
     
-    const projectData = docSnap.data() as Project;
-    const deletePromises: Promise<any>[] = [];
-
-    // Delete cover image
-    if (projectData.coverImageUrl) {
-        deletePromises.push(deleteObject(ref(storage, projectData.coverImageUrl)).catch(err => {
-            if (err.code !== 'storage/object-not-found') console.error("Error deleting cover image", err);
-        }));
-    }
-
     // Delete additional images
-    if (projectData.additionalImageUrls && projectData.additionalImageUrls.length > 0) {
-        projectData.additionalImageUrls.forEach(url => {
-            deletePromises.push(deleteObject(ref(storage, url)).catch(err => {
-                 if (err.code !== 'storage/object-not-found') console.error("Error deleting additional image", err);
-            }));
+    if (project.additional_image_urls && project.additional_image_urls.length > 0) {
+        project.additional_image_urls.forEach(url => {
+            const publicId = extractPublicId(url);
+            if (publicId) {
+                deletePromises.push(
+                    deleteFromCloudinary(publicId).catch(err => 
+                        console.error("Error deleting additional image:", err)
+                    )
+                );
+            }
         });
     }
 
-    // Wait for all storage deletions to settle before deleting the database record
+    // Wait for all image deletions to complete
     await Promise.allSettled(deletePromises);
-    await deleteDoc(docRef);
+
+    // Delete the project record from database
+    const { error: deleteError } = await supabase
+        .from('projects')
+        .delete()
+        .eq('slug', slug);
+
+    if (deleteError) {
+        throw new Error(`Failed to delete project: ${deleteError.message}`);
+    }
 }

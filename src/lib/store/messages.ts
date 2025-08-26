@@ -1,69 +1,106 @@
-
-
-import { db } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp, query, orderBy, getDocs, FirestoreError, doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 
 export interface ContactMessage {
   id?: string;
   name: string;
   email: string;
   message: string;
-  createdAt: any;
+  createdAt?: string;
   read: boolean;
 }
 
-const messagesCollection = collection(db, 'messages');
-
 export async function submitContactForm(data: { name: string, email: string, message: string }) {
+  const supabase = createSupabaseBrowserClient();
+  
   try {
-    await addDoc(messagesCollection, {
-      ...data,
-      createdAt: serverTimestamp(),
-      read: false,
-    });
-  } catch (error) {
+    const { error } = await supabase
+      .from('messages')
+      .insert({
+        name: data.name,
+        email: data.email,
+        message: data.message,
+        read: false,
+      });
+
+    if (error) {
+      throw error;
+    }
+  } catch (error: any) {
     console.error("Error submitting contact form: ", error);
-    throw new Error("Could not submit the form to Firestore.");
+    throw new Error(`Could not submit the form: ${error.message || 'Unknown error'}`);
   }
 }
 
-export async function getMessages(): Promise<ContactMessage[]> {
-    try {
-        const q = query(messagesCollection, orderBy('createdAt', 'desc'));
-        const querySnapshot = await getDocs(q);
-        return querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as ContactMessage));
-    } catch (error: any) {
-        if (error instanceof FirestoreError) {
-            if (error.code === 'failed-precondition' && error.message.includes('index')) {
-                 const firestoreUrl = `https://console.firebase.google.com/project/${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}/firestore/indexes`;
-                 throw new Error(`Firestore index not found. Please create the required index in your Firebase console. The query is on the 'messages' collection, ordering by 'createdAt' descending. Visit ${firestoreUrl} to create it.`);
-            }
-            if (error.code === 'permission-denied') {
-                throw new Error("Firestore permission denied. Please check your security rules in the Firebase console.");
-            }
-        }
-        console.error("Error fetching messages: ", error);
-        throw new Error(`An unexpected error occurred while fetching messages: ${error.message}`);
+// Server-side getMessages has been removed - use getMessagesClient for client components
+
+export async function getMessagesClient(): Promise<ContactMessage[]> {
+  const supabase = createSupabaseBrowserClient();
+  
+  try {
+    const { data, error } = await supabase
+      .from('messages')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      throw error;
     }
+
+    return (data || []).map(msg => ({
+      id: msg.id,
+      name: msg.name,
+      email: msg.email,
+      message: msg.message,
+      createdAt: msg.created_at,
+      read: msg.read,
+    }));
+  } catch (error: any) {
+    console.error("Error fetching messages: ", error);
+    
+    if (error.code === 'PGRST301') {
+      throw new Error("Messages table not found. Please ensure the database schema is created in Supabase.");
+    }
+    
+    if (error.message?.includes('permission')) {
+      throw new Error("Permission denied. Please check your Row Level Security policies in Supabase.");
+    }
+    
+    throw new Error(`Could not fetch messages: ${error.message || 'Unknown error'}`);
+  }
 }
 
 export async function updateMessageReadStatus(messageId: string, read: boolean): Promise<void> {
-    try {
-        const messageDocRef = doc(db, 'messages', messageId);
-        await updateDoc(messageDocRef, { read });
-    } catch (error) {
-        console.error("Error updating message read status: ", error);
-        throw new Error("Could not update the message in Firestore.");
+  const supabase = createSupabaseBrowserClient();
+  
+  try {
+    const { error } = await supabase
+      .from('messages')
+      .update({ read })
+      .eq('id', messageId);
+
+    if (error) {
+      throw error;
     }
+  } catch (error: any) {
+    console.error("Error updating message read status: ", error);
+    throw new Error(`Could not update the message: ${error.message || 'Unknown error'}`);
+  }
 }
 
-
 export async function deleteMessage(messageId: string): Promise<void> {
-    try {
-        const messageDocRef = doc(db, 'messages', messageId);
-        await deleteDoc(messageDocRef);
-    } catch (error) {
-        console.error("Error deleting message: ", error);
-        throw new Error("Could not delete the message from Firestore.");
+  const supabase = createSupabaseBrowserClient();
+  
+  try {
+    const { error } = await supabase
+      .from('messages')
+      .delete()
+      .eq('id', messageId);
+
+    if (error) {
+      throw error;
     }
+  } catch (error: any) {
+    console.error("Error deleting message: ", error);
+    throw new Error(`Could not delete the message: ${error.message || 'Unknown error'}`);
+  }
 }

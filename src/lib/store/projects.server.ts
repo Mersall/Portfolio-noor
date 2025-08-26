@@ -1,40 +1,77 @@
-
-import { db } from '@/lib/firebase';
-import { collection, getDocs, doc, query, where, getDoc, FirestoreError } from 'firebase/firestore';
+import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 import type { Project } from '@/lib/data';
 
-const projectsCollection = collection(db, 'projects');
-
-// READ
-export async function getProjects(): Promise<Project[]> {
-    try {
-        const querySnapshot = await getDocs(projectsCollection);
-        return querySnapshot.docs.map(doc => ({ ...doc.data(), slug: doc.id } as Project));
-    } catch (error) {
-        if (error instanceof FirestoreError && error.code === 'failed-precondition') {
-            throw new Error("Firestore is not enabled. Please create a Firestore database in your Firebase console.");
-        }
-        console.error("Error fetching projects: ", error);
-        throw new Error("Could not fetch projects from Firestore.");
-    }
+// Helper to transform database row to Project type
+function transformDbRowToProject(row: any): Project {
+    return {
+        slug: row.slug,
+        title: row.title,
+        role: row.role,
+        summary: row.summary,
+        description: row.description,
+        coverImageUrl: row.cover_image_url || '',
+        additionalImageUrls: row.additional_image_urls || [],
+        tags: row.tags || [],
+        year: row.year,
+        featured: row.featured || false,
+        view_count: row.view_count || 0,
+    };
 }
 
+// Client-side versions for use in client components
+export async function getProjectsClient(): Promise<Project[]> {
+    const supabase = createSupabaseBrowserClient();
+    
+    const { data, error } = await supabase
+        .from('projects')
+        .select('*')
+        .order('year', { ascending: false });
 
-export async function getProject(slug: string): Promise<Project | null> {
-    const docRef = doc(db, 'projects', slug);
-    const docSnap = await getDoc(docRef);
+    if (error) {
+        console.error("Error fetching projects:", error);
+        throw new Error(`Failed to fetch projects: ${error.message}`);
+    }
 
-    if (docSnap.exists()) {
-        return { ...docSnap.data(), slug: docSnap.id } as Project;
-    } else {
-        // Fallback to querying by slug field for older data
-        const q = query(projectsCollection, where("slug", "==", slug));
-        const querySnapshot = await getDocs(q);
+    return (data || []).map(transformDbRowToProject);
+}
 
-        if (querySnapshot.empty) {
+export async function getFeaturedProjectsClient(): Promise<Project[]> {
+    const supabase = createSupabaseBrowserClient();
+    
+    const { data, error } = await supabase
+        .from('projects')
+        .select('*')
+        .eq('featured', true)
+        .order('year', { ascending: false });
+
+    if (error) {
+        console.error("Error fetching featured projects:", error);
+        throw new Error(`Failed to fetch featured projects: ${error.message}`);
+    }
+
+    return (data || []).map(transformDbRowToProject);
+}
+
+export async function getProjectBySlugClient(slug: string): Promise<Project | null> {
+    const supabase = createSupabaseBrowserClient();
+    
+    const { data, error } = await supabase
+        .from('projects')
+        .select('*')
+        .eq('slug', slug)
+        .single();
+
+    if (error) {
+        if (error.code === 'PGRST116') {
+            // No rows returned
             return null;
         }
-        const projectDoc = querySnapshot.docs[0];
-        return { ...projectDoc.data(), slug: projectDoc.id } as Project;
+        console.error("Error fetching project:", error);
+        throw new Error(`Failed to fetch project: ${error.message}`);
     }
+
+    return data ? transformDbRowToProject(data) : null;
 }
+
+// Alias for backward compatibility
+export const getProjectClient = getProjectBySlugClient;

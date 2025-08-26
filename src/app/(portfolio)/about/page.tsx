@@ -2,13 +2,14 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Download } from "lucide-react";
-import { getSettings } from "@/lib/store/settings";
+import { getSettings } from "@/lib/store/settings.server";
 import ReactMarkdown from "react-markdown";
+import { fixCloudinaryUrl } from "@/lib/cloudinary-url-fix";
 
 export default async function AboutPage() {
     const settings = await getSettings();
     const aboutText = settings?.aboutMeText || "Hello! I'm an artist and designer with a passion for creating intuitive, beautiful, and functional user experiences...";
-    const resumeUrl = settings?.resumeUrl || '#';
+    const resumeUrl = fixCloudinaryUrl(settings?.resumeUrl || '#');
     const aboutMeImageUrl = settings?.aboutMeImageUrl || 'https://placehold.co/400x400.png';
 
     return (
@@ -24,11 +25,11 @@ export default async function AboutPage() {
                     <div className="prose prose-lg dark:prose-invert max-w-none">
                         <ReactMarkdown>{aboutText}</ReactMarkdown>
                     </div>
-                    <Button asChild size="lg" className="rounded-full bg-foreground text-background hover:bg-foreground/80" disabled={!resumeUrl || resumeUrl === '#'}>
-                        <Link href={resumeUrl} target="_blank" rel="noopener noreferrer">
+                    <Button asChild size="lg" className="rounded-full bg-foreground text-background hover:bg-foreground/80" disabled={!settings?.resumeUrl}>
+                        <a href="/api/download-resume">
                             <Download className="mr-2" />
                             Download My Resume
-                        </Link>
+                        </a>
                     </Button>
                 </div>
             </div>

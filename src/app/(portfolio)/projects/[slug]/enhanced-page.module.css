@@ -1,0 +1,36 @@
+/* Prevent image selection and downloading */
+.imageProtection {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.imageWrapper {
+  position: relative;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.imageWrapper img {
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+  user-drag: none;
+}
+
+/* Disable right-click on all images in the gallery */
+.galleryContainer img {
+  pointer-events: none;
+  -webkit-touch-callout: none;
+}
+
+/* Re-enable pointer events for the wrapper to allow clicks */
+.imageClickable {
+  pointer-events: auto;
+  cursor: pointer;
+}
